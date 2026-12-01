@@ -7,7 +7,7 @@ from typing import Any
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.device_registry import ChildDeviceInfo, DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -59,12 +59,18 @@ class AegisBotGroupLockSwitch(CoordinatorEntity[AegisBotDataCoordinator], Switch
         group_data = coordinator.data["groups"].get(group_id, {})
         group_title = group_data.get("title", f"Group {group_id}")
 
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, f"{entry.entry_id}_group_{group_id}")},
-            name=f"Group: {group_title}",
-            manufacturer="AegisBot",
-            model="Telegram Group",
-            via_device_id=get_system_device_id(coordinator.hass, entry),
+        parent_id = get_system_device_id(coordinator.hass, entry)
+        self._attr_device_info = (
+            ChildDeviceInfo(
+                identifiers={(DOMAIN, f"{entry.entry_id}_group_{group_id}")},
+                name=f"Group: {group_title}",
+                parent_device_id=parent_id,
+            )
+            if parent_id is not None
+            else DeviceInfo(
+                identifiers={(DOMAIN, f"{entry.entry_id}_group_{group_id}")},
+                name=f"Group: {group_title}",
+            )
         )
 
         # Disable niche locks by default to keep HA UI clean

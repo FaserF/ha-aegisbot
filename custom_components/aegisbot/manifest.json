@@ -5,6 +5,10 @@
     "hassio",
     "zeroconf"
   ],
+  "categories": [
+    "messaging_notifications.chat_apps",
+    "computers_network.monitoring"
+  ],
   "codeowners": [
     "@FaserF"
   ],
@@ -16,7 +20,7 @@
   "loggers": [
     "aegisbot"
   ],
+  "quality_scale": "platinum",
   "requirements": [],
-  "version": "1.0.4-dev0",
-  "quality_scale": "platinum"
+  "version": "1.0.4-dev0"
 }

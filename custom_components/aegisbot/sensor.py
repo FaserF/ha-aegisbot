@@ -13,7 +13,11 @@ from homeassistant.components.sensor import (
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
+from homeassistant.helpers.device_registry import (
+    ChildDeviceInfo,
+    DeviceEntryType,
+    DeviceInfo,
+)
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.typing import StateType
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -92,12 +96,18 @@ class AegisBotGroupSensorEntity(
         group_data = coordinator.data["groups"].get(group_id, {})
         group_title = group_data.get("title", f"Group {group_id}")
 
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, f"{entry.entry_id}_group_{group_id}")},
-            name=f"Group: {group_title}",
-            manufacturer="AegisBot",
-            model="Telegram Group",
-            via_device_id=get_system_device_id(coordinator.hass, entry),
+        parent_id = get_system_device_id(coordinator.hass, entry)
+        self._attr_device_info = (
+            ChildDeviceInfo(
+                identifiers={(DOMAIN, f"{entry.entry_id}_group_{group_id}")},
+                name=f"Group: {group_title}",
+                parent_device_id=parent_id,
+            )
+            if parent_id is not None
+            else DeviceInfo(
+                identifiers={(DOMAIN, f"{entry.entry_id}_group_{group_id}")},
+                name=f"Group: {group_title}",
+            )
         )
 
     @property

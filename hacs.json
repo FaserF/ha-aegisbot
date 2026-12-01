@@ -2,6 +2,7 @@
   "name": "AegisBot",
   "render_readme": true,
   "country": "DE",
+  "homeassistant": "2026.12.0",
   "zip_release": true,
   "filename": "aegisbot.zip"
 }
