@@ -61,12 +61,14 @@ class AegisBotSensorEntity(CoordinatorEntity[AegisBotDataCoordinator], SensorEnt
     @property
     def native_value(self) -> StateType:
         """Return the sensor value."""
+        if not self.coordinator.data:
+            return None
         return self.entity_description.value_fn(self.coordinator.data)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
         """Return extra state attributes."""
-        if self.entity_description.attributes_fn:
+        if self.entity_description.attributes_fn and self.coordinator.data:
             return self.entity_description.attributes_fn(self.coordinator.data)
         return None
 
@@ -253,8 +255,10 @@ async def async_setup_entry(
     @callback
     def _async_add_group_sensors() -> None:
         """Add sensors for new groups."""
+        if not coordinator.data:
+            return
         new_entities: list[SensorEntity] = []
-        for group_id in coordinator.data["groups"]:
+        for group_id in coordinator.data.get("groups", {}):
             if group_id not in known_groups:
                 for description in GROUP_SENSORS:
                     new_entities.append(

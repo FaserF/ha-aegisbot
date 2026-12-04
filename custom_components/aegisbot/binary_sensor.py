@@ -63,12 +63,14 @@ class AegisBotBinarySensorEntity(
     @property
     def is_on(self) -> bool:
         """Return true if the binary sensor is on."""
+        if not self.coordinator.data:
+            return False
         return self.entity_description.is_on_fn(self.coordinator.data)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
         """Return extra state attributes."""
-        if self.entity_description.attributes_fn:
+        if self.entity_description.attributes_fn and self.coordinator.data:
             return self.entity_description.attributes_fn(self.coordinator.data)
         return None
 
@@ -213,8 +215,10 @@ async def async_setup_entry(
     @callback
     def _async_add_group_binary_sensors() -> None:
         """Add binary sensors for new groups."""
+        if not coordinator.data:
+            return
         new_entities: list[BinarySensorEntity] = []
-        for group_id in coordinator.data["groups"]:
+        for group_id in coordinator.data.get("groups", {}):
             if group_id not in known_groups:
                 for description in GROUP_BINARY_SENSORS:
                     new_entities.append(
