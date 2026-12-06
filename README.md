@@ -21,7 +21,8 @@ A professional, modern Home Assistant integration for [**AegisBot**](https://git
 ---
 
 ### Why use this integration?
-Running both the official Home Assistant `telegram_bot` integration and AegisBot on the same Telegram Bot token causes polling conflicts (getUpdates collisions). 
+
+Running both the official Home Assistant `telegram_bot` integration and AegisBot on the same Telegram Bot token causes polling conflicts (getUpdates collisions).
 This integration solves that completely: **AegisBot handles all Telegram polling and group defense**, while proxying every single Telegram action and event into Home Assistant in real time via Webhooks!
 
 ## ✨ Features
@@ -46,6 +47,7 @@ This integration solves that completely: **AegisBot handles all Telegram polling
 ## 🤖 1:1 Telegram Bot Parity & Replacement
 
 ### Notification Service (`notify.aegisbot`)
+
 ```yaml
 action: notify.aegisbot
 data:
@@ -59,6 +61,7 @@ data:
 ```
 
 ### Direct Service Calls (`aegisbot.send_message`, `aegisbot.send_photo`, etc.)
+
 ```yaml
 action: aegisbot.send_message
 data:
@@ -90,6 +93,7 @@ data:
 ```
 
 ### Automation on Poll Result / Consensus:
+
 ```yaml
 alias: "AegisBot Meeting Poll Consensus Handler"
 trigger:
@@ -124,11 +128,14 @@ action:
 ## ⚙️ Configuration
 
 ### 🔍 Auto-Discovery (Zeroconf / mDNS & Supervisor)
+
 - **Automatic Detection**: Home Assistant discovers AegisBot automatically via Zeroconf (`_ha-aegisbot._tcp.local.`).
 - **Supervisor Integration**: When using the official Add-on, internal URL and authentication token are prefilled automatically.
 
 ### 🛠️ Options Flow & Allowed Chat IDs Sync
+
 In **Settings > Devices & Services > AegisBot > Configure**:
+
 - Set **Scan Interval** (seconds).
 - Configure **Allowed Telegram Chat IDs** (comma-separated). Changes are immediately synchronized with your AegisBot server.
 
@@ -167,7 +174,6 @@ In **Settings > Devices & Services > AegisBot > Configure**:
 | :--- | :--- | :--- |
 | **Home Assistant Green & Official Hardware** | Recommended hardware foundation for local Home Assistant integrations | [Official Device Page →](https://fabiseitz.de/go/ha-hardware) |
 | **Home Assistant Connect ZBT-1 (Zigbee / Thread)** | Local Zigbee2MQTT, ZHA & Matter-over-Thread wireless mesh | [Official Device Page →](https://fabiseitz.de/go/ha-zigbee) |
-
 
 ## 📄 License
 
