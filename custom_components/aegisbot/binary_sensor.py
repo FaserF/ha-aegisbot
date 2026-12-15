@@ -91,7 +91,7 @@ class AegisBotGroupBinarySensorEntity(
         self._attr_unique_id = f"{entry.entry_id}_{group_id}_{description.key}"
         self._attr_translation_key = description.key
 
-        group_data = coordinator.data["groups"].get(group_id, {})
+        group_data = (coordinator.data or {}).get("groups", {}).get(group_id, {})
         group_title = group_data.get("title", f"Group {group_id}")
 
         self._attr_device_info = DeviceInfo(
@@ -105,14 +105,14 @@ class AegisBotGroupBinarySensorEntity(
     @property
     def is_on(self) -> bool:
         """Return true if the group is active."""
-        group_data = self.coordinator.data["groups"].get(self._group_id, {})
+        group_data = (self.coordinator.data or {}).get("groups", {}).get(self._group_id, {})
         return self.entity_description.is_on_fn(group_data)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
         """Return extra state attributes."""
         if self.entity_description.attributes_fn:
-            group_data = self.coordinator.data["groups"].get(self._group_id, {})
+            group_data = (self.coordinator.data or {}).get("groups", {}).get(self._group_id, {})
             return self.entity_description.attributes_fn(group_data)
         return None
 
@@ -204,7 +204,7 @@ async def async_setup_entry(
     def _async_add_group_binary_sensors() -> None:
         """Add binary sensors for new groups."""
         new_entities: list[BinarySensorEntity] = []
-        for group_id in coordinator.data["groups"]:
+        for group_id in (coordinator.data or {}).get("groups", {}):
             if group_id not in known_groups:
                 for description in GROUP_BINARY_SENSORS:
                     new_entities.append(

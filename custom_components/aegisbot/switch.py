@@ -56,7 +56,7 @@ class AegisBotGroupLockSwitch(CoordinatorEntity[AegisBotDataCoordinator], Switch
         self._attr_unique_id = f"{entry.entry_id}_{group_id}_lock_{lock_type}"
         self._attr_translation_key = f"lock_{lock_type}"
 
-        group_data = coordinator.data["groups"].get(group_id, {})
+        group_data = (coordinator.data or {}).get("groups", {}).get(group_id, {})
         group_title = group_data.get("title", f"Group {group_id}")
 
         self._attr_device_info = DeviceInfo(
@@ -79,7 +79,7 @@ class AegisBotGroupLockSwitch(CoordinatorEntity[AegisBotDataCoordinator], Switch
     @property
     def is_on(self) -> bool:
         """Return true if the lock is active."""
-        locks = self.coordinator.data["locks"].get(self._group_id, {})
+        locks = (self.coordinator.data or {}).get("locks", {}).get(self._group_id, {})
         return locks.get(self._lock_type, False)
 
     async def async_turn_on(self, **kwargs: Any) -> None:
@@ -111,7 +111,7 @@ async def async_setup_entry(
     def _async_add_group_switches() -> None:
         """Add switches for new groups."""
         new_entities: list[SwitchEntity] = []
-        for group_id in coordinator.data["groups"]:
+        for group_id in (coordinator.data or {}).get("groups", {}):
             if group_id not in known_groups:
                 for lock_type in LOCK_TYPES:
                     new_entities.append(
