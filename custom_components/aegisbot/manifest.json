@@ -6,16 +6,13 @@
     "zeroconf"
   ],
   "categories": [
-    "security_safety",
+    "messaging_notifications.chat_apps",
     "computers_network.monitoring"
   ],
   "codeowners": [
     "@FaserF"
   ],
   "config_flow": true,
-  "connectivity": [
-    "network"
-  ],
   "documentation": "https://github.com/FaserF/ha-aegisbot",
   "integration_type": "hub",
   "iot_class": "local_polling",

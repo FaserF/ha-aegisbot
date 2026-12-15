@@ -14,12 +14,16 @@ from homeassistant.components.binary_sensor import (
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
+from homeassistant.helpers.device_registry import (
+    ChildDeviceInfo,
+    DeviceEntryType,
+    DeviceInfo,
+)
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
-from .coordinator import AegisBotDataCoordinator
+from .coordinator import AegisBotDataCoordinator, get_system_device_id
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -59,12 +63,14 @@ class AegisBotBinarySensorEntity(
     @property
     def is_on(self) -> bool:
         """Return true if the binary sensor is on."""
+        if not self.coordinator.data:
+            return False
         return self.entity_description.is_on_fn(self.coordinator.data)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
         """Return extra state attributes."""
-        if self.entity_description.attributes_fn:
+        if self.entity_description.attributes_fn and self.coordinator.data:
             return self.entity_description.attributes_fn(self.coordinator.data)
         return None
 
@@ -91,28 +97,34 @@ class AegisBotGroupBinarySensorEntity(
         self._attr_unique_id = f"{entry.entry_id}_{group_id}_{description.key}"
         self._attr_translation_key = description.key
 
-        group_data = (coordinator.data or {}).get("groups", {}).get(group_id, {})
+        group_data = coordinator.data["groups"].get(group_id, {})
         group_title = group_data.get("title", f"Group {group_id}")
 
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, f"{entry.entry_id}_group_{group_id}")},
-            name=f"Group: {group_title}",
-            manufacturer="AegisBot",
-            model="Telegram Group",
-            via_device=(DOMAIN, entry.entry_id),
+        parent_id = get_system_device_id(coordinator.hass, entry)
+        self._attr_device_info = (
+            ChildDeviceInfo(
+                identifiers={(DOMAIN, f"{entry.entry_id}_group_{group_id}")},
+                name=f"Group: {group_title}",
+                parent_device_id=parent_id,
+            )
+            if parent_id is not None
+            else DeviceInfo(
+                identifiers={(DOMAIN, f"{entry.entry_id}_group_{group_id}")},
+                name=f"Group: {group_title}",
+            )
         )
 
     @property
     def is_on(self) -> bool:
         """Return true if the group is active."""
-        group_data = (self.coordinator.data or {}).get("groups", {}).get(self._group_id, {})
+        group_data = self.coordinator.data["groups"].get(self._group_id, {})
         return self.entity_description.is_on_fn(group_data)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
         """Return extra state attributes."""
         if self.entity_description.attributes_fn:
-            group_data = (self.coordinator.data or {}).get("groups", {}).get(self._group_id, {})
+            group_data = self.coordinator.data["groups"].get(self._group_id, {})
             return self.entity_description.attributes_fn(group_data)
         return None
 
@@ -203,8 +215,10 @@ async def async_setup_entry(
     @callback
     def _async_add_group_binary_sensors() -> None:
         """Add binary sensors for new groups."""
+        if not coordinator.data:
+            return
         new_entities: list[BinarySensorEntity] = []
-        for group_id in (coordinator.data or {}).get("groups", {}):
+        for group_id in coordinator.data.get("groups", {}):
             if group_id not in known_groups:
                 for description in GROUP_BINARY_SENSORS:
                     new_entities.append(

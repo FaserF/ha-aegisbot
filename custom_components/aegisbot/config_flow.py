@@ -211,7 +211,8 @@ class AegisBotConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore
                 errors["base"] = "unknown"
             else:
                 url = user_input[CONF_URL].rstrip("/")
-                await self.async_set_unique_id(url)
+                if not self.unique_id:
+                    await self.async_set_unique_id(url)
                 self._abort_if_unique_id_configured(updates=user_input)
                 return self.async_create_entry(title=info["title"], data=user_input)
 
@@ -319,20 +320,38 @@ class AegisBotConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore
                 for supported in [
                     "aegisbot",
                     "aegisbot-edge",
+                    "aegisbot_edge",
                     ADDON_STABLE_SLUG,
                     ADDON_EDGE_SLUG,
                 ]:
                     if slug == supported or slug.endswith(f"_{supported}"):
+                        slug_suffix = (
+                            "aegisbot_edge"
+                            if slug.endswith(("aegisbot_edge", "aegisbot-edge"))
+                            else "aegisbot"
+                        )
                         for entry in self._async_current_entries():
                             entry_url = entry.data.get(CONF_URL, "")
+                            entry_uid = entry.unique_id or ""
+                            same_addon_uid = entry_uid.endswith(
+                                (f"_{slug_suffix}", f"_{slug_suffix.replace('_', '-')}")
+                            ) or entry_uid in (
+                                slug,
+                                f"{slug}_8077",
+                                slug_suffix,
+                            )
+                            has_hassio_discovery = bool(
+                                getattr(entry, "discovery_keys", {}).get("hassio")
+                            )
                             if (
-                                entry.unique_id in (slug, f"{slug}_8077")
+                                same_addon_uid
+                                or has_hassio_discovery
                                 or "127.0.0.1" in entry_url
                                 or "localhost" in entry_url
                                 or slug in entry_url
                                 or slug.replace("_", "-") in entry_url
                             ):
-                                if not entry.unique_id or entry.unique_id != slug:
+                                if entry.unique_id != slug:
                                     self.hass.config_entries.async_update_entry(
                                         entry, unique_id=slug
                                     )

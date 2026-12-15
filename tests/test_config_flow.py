@@ -266,3 +266,26 @@ async def test_flow_hassio_confirm_install_success(hass):
         assert confirm_result["type"] == data_entry_flow.FlowResultType.FORM
         assert confirm_result["step_id"] == "user"
         mock_prefill.assert_called_once_with("edfe50eb_aegisbot")
+
+
+async def test_flow_hassio_discovery_already_configured_different_repo_hash(hass):
+    """Test hassio discovery aborts when addon is already configured under another repo hash."""
+    from types import SimpleNamespace
+
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id="edfe50eb_aegisbot",
+        data={CONF_URL: "http://aegis.tailnet.fabiseitz.de:8077", CONF_API_KEY: "test"},
+    )
+    entry.add_to_hass(hass)
+
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN,
+        context={"source": "hassio"},
+        data=SimpleNamespace(slug="605cee21_aegisbot"),
+    )
+    assert result["type"] == data_entry_flow.FlowResultType.ABORT
+    assert result["reason"] == "already_configured"
+    assert entry.unique_id == "605cee21_aegisbot"

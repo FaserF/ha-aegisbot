@@ -7,12 +7,12 @@ from typing import Any
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.device_registry import ChildDeviceInfo, DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
-from .coordinator import AegisBotDataCoordinator
+from .coordinator import AegisBotDataCoordinator, get_system_device_id
 
 LOCK_TYPES = [
     "media",
@@ -56,15 +56,21 @@ class AegisBotGroupLockSwitch(CoordinatorEntity[AegisBotDataCoordinator], Switch
         self._attr_unique_id = f"{entry.entry_id}_{group_id}_lock_{lock_type}"
         self._attr_translation_key = f"lock_{lock_type}"
 
-        group_data = (coordinator.data or {}).get("groups", {}).get(group_id, {})
+        group_data = coordinator.data["groups"].get(group_id, {})
         group_title = group_data.get("title", f"Group {group_id}")
 
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, f"{entry.entry_id}_group_{group_id}")},
-            name=f"Group: {group_title}",
-            manufacturer="AegisBot",
-            model="Telegram Group",
-            via_device=(DOMAIN, entry.entry_id),
+        parent_id = get_system_device_id(coordinator.hass, entry)
+        self._attr_device_info = (
+            ChildDeviceInfo(
+                identifiers={(DOMAIN, f"{entry.entry_id}_group_{group_id}")},
+                name=f"Group: {group_title}",
+                parent_device_id=parent_id,
+            )
+            if parent_id is not None
+            else DeviceInfo(
+                identifiers={(DOMAIN, f"{entry.entry_id}_group_{group_id}")},
+                name=f"Group: {group_title}",
+            )
         )
 
         # Disable niche locks by default to keep HA UI clean
@@ -80,7 +86,11 @@ class AegisBotGroupLockSwitch(CoordinatorEntity[AegisBotDataCoordinator], Switch
     def is_on(self) -> bool:
         """Return true if the lock is active."""
         locks = (self.coordinator.data or {}).get("locks", {}).get(self._group_id, {})
-        return locks.get(self._lock_type, False)
+        if isinstance(locks, dict):
+            return bool(locks.get(self._lock_type, False))
+        if isinstance(locks, list):
+            return self._lock_type in locks
+        return False
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn the lock on."""
@@ -110,8 +120,10 @@ async def async_setup_entry(
     @callback
     def _async_add_group_switches() -> None:
         """Add switches for new groups."""
+        if not coordinator.data:
+            return
         new_entities: list[SwitchEntity] = []
-        for group_id in (coordinator.data or {}).get("groups", {}):
+        for group_id in coordinator.data.get("groups", {}):
             if group_id not in known_groups:
                 for lock_type in LOCK_TYPES:
                     new_entities.append(
