@@ -3,5 +3,6 @@
   "render_readme": true,
   "country": "DE",
   "zip_release": true,
-  "filename": "aegisbot.zip"
+  "filename": "aegisbot.zip",
+  "homeassistant": "2026.12.0"
 }

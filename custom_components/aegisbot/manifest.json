@@ -5,10 +5,17 @@
     "hassio",
     "zeroconf"
   ],
+  "categories": [
+    "security_safety",
+    "computers_network.monitoring"
+  ],
   "codeowners": [
     "@FaserF"
   ],
   "config_flow": true,
+  "connectivity": [
+    "network"
+  ],
   "documentation": "https://github.com/FaserF/ha-aegisbot",
   "integration_type": "hub",
   "iot_class": "local_polling",
@@ -16,7 +23,7 @@
   "loggers": [
     "aegisbot"
   ],
+  "quality_scale": "platinum",
   "requirements": [],
-  "version": "1.0.4-dev0",
-  "quality_scale": "platinum"
+  "version": "1.0.4-dev0"
 }
