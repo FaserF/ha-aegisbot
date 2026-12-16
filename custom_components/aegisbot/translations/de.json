@@ -24,13 +24,21 @@
         "data": {
           "manual_setup": "Manuell / Standalone-URL konfigurieren"
         }
+      },
+      "privacy": {
+        "title": "Datenverarbeitung & Datenschutz",
+        "description": "**{integration_name}** — Transparenz-Übersicht:\n\n- **Verarbeitete Daten:** {data_scope}\n- **Ziel:** {destination}\n- **Aktualisierung:** {frequency}\n- **Lokale Speicherung:** {storage}",
+        "data": {
+          "privacy_accepted": "Ich habe die Datenverarbeitung verstanden und akzeptiere sie"
+        }
       }
     },
     "error": {
       "cannot_connect": "Verbindung zu AegisBot fehlgeschlagen. Überprüfen Sie URL und Verbindung.",
       "invalid_auth": "Ungültiger API-Schlüssel. Bitte überprüfen Sie Ihre Anmeldedaten.",
       "addon_install_error": "Fehler beim Installieren des AegisBot-Addons über den Supervisor.",
-      "unknown": "Ein unerwarteter Fehler ist aufgetreten."
+      "unknown": "Ein unerwarteter Fehler ist aufgetreten.",
+      "privacy_required": "Bitte bestätige den Datenschutzhinweis, um fortzufahren."
     },
     "abort": {
       "already_configured": "Diese AegisBot-Instanz ist bereits konfiguriert.",
@@ -55,50 +63,126 @@
   },
   "entity": {
     "sensor": {
-      "protected_groups": { "name": "Geschützte Gruppen" },
-      "active_warnings": { "name": "Aktive Warnungen" },
-      "malicious_links": { "name": "Blockierte schädliche Links" },
-      "active_signals": { "name": "Aktive Sicherheitssignale" },
-      "fed_sync_points": { "name": "Föderierte Synchronisationspunkte" },
-      "ai_faq_count": { "name": "KI-FAQ-Anfragen" },
-      "db_size_mb": { "name": "Datenbankgröße" },
-      "event_backlog": { "name": "Ereignis-Rückstand" },
-      "health_score": { "name": "Gesundheitswert" },
-      "events_7d": { "name": "Ereignisse (7 Tage)" },
-      "warnings": { "name": "Warnungen" }
+      "protected_groups": {
+        "name": "Geschützte Gruppen"
+      },
+      "active_warnings": {
+        "name": "Aktive Warnungen"
+      },
+      "malicious_links": {
+        "name": "Blockierte schädliche Links"
+      },
+      "active_signals": {
+        "name": "Aktive Sicherheitssignale"
+      },
+      "fed_sync_points": {
+        "name": "Föderierte Synchronisationspunkte"
+      },
+      "ai_faq_count": {
+        "name": "KI-FAQ-Anfragen"
+      },
+      "db_size_mb": {
+        "name": "Datenbankgröße"
+      },
+      "event_backlog": {
+        "name": "Ereignis-Rückstand"
+      },
+      "health_score": {
+        "name": "Gesundheitswert"
+      },
+      "events_7d": {
+        "name": "Ereignisse (7 Tage)"
+      },
+      "warnings": {
+        "name": "Warnungen"
+      }
     },
     "binary_sensor": {
-      "status": { "name": "Globaler Status" },
-      "raid_active": { "name": "Aktiver Raid erkannt" },
-      "database_health": { "name": "Datenbankstatus" },
-      "whatsapp_connected": { "name": "WhatsApp-Bridge verbunden" },
-      "group_active": { "name": "Gruppe aktiv" }
+      "status": {
+        "name": "Globaler Status"
+      },
+      "raid_active": {
+        "name": "Aktiver Raid erkannt"
+      },
+      "database_health": {
+        "name": "Datenbankstatus"
+      },
+      "whatsapp_connected": {
+        "name": "WhatsApp-Bridge verbunden"
+      },
+      "group_active": {
+        "name": "Gruppe aktiv"
+      }
     },
     "switch": {
-      "lock_media": { "name": "Medien sperren" },
-      "lock_links": { "name": "Links sperren" },
-      "lock_rtl": { "name": "RTL sperren" },
-      "lock_stickers": { "name": "Sticker sperren" },
-      "lock_gifs": { "name": "GIFs sperren" },
-      "lock_documents": { "name": "Dokumente sperren" },
-      "lock_voice": { "name": "Sprachnachrichten sperren" },
-      "lock_video_notes": { "name": "Videonotizen sperren" },
-      "lock_contacts": { "name": "Kontakte sperren" },
-      "lock_location": { "name": "Standort sperren" },
-      "lock_games": { "name": "Spiele sperren" },
-      "lock_polls": { "name": "Umfragen sperren" },
-      "lock_inline": { "name": "Inline-Modus sperren" },
-      "lock_buttons": { "name": "Buttons sperren" },
-      "lock_forwards": { "name": "Weiterleitungen sperren" },
-      "lock_commands": { "name": "Befehle sperren" },
-      "lock_emails": { "name": "E-Mails sperren" },
-      "lock_usernames": { "name": "Benutzernamen sperren" },
-      "lock_markdown": { "name": "Markdown sperren" }
+      "lock_media": {
+        "name": "Medien sperren"
+      },
+      "lock_links": {
+        "name": "Links sperren"
+      },
+      "lock_rtl": {
+        "name": "RTL sperren"
+      },
+      "lock_stickers": {
+        "name": "Sticker sperren"
+      },
+      "lock_gifs": {
+        "name": "GIFs sperren"
+      },
+      "lock_documents": {
+        "name": "Dokumente sperren"
+      },
+      "lock_voice": {
+        "name": "Sprachnachrichten sperren"
+      },
+      "lock_video_notes": {
+        "name": "Videonotizen sperren"
+      },
+      "lock_contacts": {
+        "name": "Kontakte sperren"
+      },
+      "lock_location": {
+        "name": "Standort sperren"
+      },
+      "lock_games": {
+        "name": "Spiele sperren"
+      },
+      "lock_polls": {
+        "name": "Umfragen sperren"
+      },
+      "lock_inline": {
+        "name": "Inline-Modus sperren"
+      },
+      "lock_buttons": {
+        "name": "Buttons sperren"
+      },
+      "lock_forwards": {
+        "name": "Weiterleitungen sperren"
+      },
+      "lock_commands": {
+        "name": "Befehle sperren"
+      },
+      "lock_emails": {
+        "name": "E-Mails sperren"
+      },
+      "lock_usernames": {
+        "name": "Benutzernamen sperren"
+      },
+      "lock_markdown": {
+        "name": "Markdown sperren"
+      }
     },
     "button": {
-      "sync_filters": { "name": "Globale Filter synchronisieren" },
-      "maintenance_vacuum": { "name": "Datenbank bereinigen (Vacuum)" },
-      "maintenance_live_test": { "name": "Wartungs-Live-Test ausführen" }
+      "sync_filters": {
+        "name": "Globale Filter synchronisieren"
+      },
+      "maintenance_vacuum": {
+        "name": "Datenbank bereinigen (Vacuum)"
+      },
+      "maintenance_live_test": {
+        "name": "Wartungs-Live-Test ausführen"
+      }
     }
   }
 }

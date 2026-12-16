@@ -9,7 +9,6 @@ from typing import Any
 import voluptuous as vol
 from homeassistant.config_entries import (
     ConfigEntry,
-    ConfigFlow,
     ConfigFlowResult,
     OptionsFlow,
 )
@@ -50,6 +49,7 @@ from .api import (
     AegisBotApiClientCommunicationError,
     AegisBotApiClientError,
 )
+from .config_flow_base import BaseConfigFlow, BaseOptionsFlow
 from .const import (
     CONF_ALLOWED_CHAT_IDS,
     CONF_API_KEY,
@@ -100,7 +100,7 @@ async def validate_input(hass: HomeAssistant, data: dict[str, Any]) -> dict[str,
     return {"title": data[CONF_URL]}
 
 
-class AegisBotConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore
+class AegisBotConfigFlow(BaseConfigFlow, domain=DOMAIN):  # type: ignore
     """Handle a config flow for AegisBot."""
 
     VERSION = 1
@@ -214,7 +214,7 @@ class AegisBotConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore
                 if not self.unique_id:
                     await self.async_set_unique_id(url)
                 self._abort_if_unique_id_configured(updates=user_input)
-                return self.async_create_entry(title=info["title"], data=user_input)
+                return await self.async_finish_with_privacy(title=info["title"], data=user_input)
 
         prefilled_key = self.discovery_info.get(CONF_API_KEY, "")
 
@@ -452,7 +452,7 @@ class AegisBotConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore
         return AegisBotOptionsFlowHandler()
 
 
-class AegisBotOptionsFlowHandler(OptionsFlow):
+class AegisBotOptionsFlowHandler(BaseOptionsFlow):
     """Handle options for AegisBot."""
 
     async def async_step_init(
