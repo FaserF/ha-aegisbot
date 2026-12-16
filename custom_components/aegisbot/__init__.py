@@ -142,7 +142,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         except Exception as e:
             _LOGGER.debug("Initial AegisBot webhook sync failed: %s", e)
 
-    hass.async_create_task(_sync_with_aegisbot())
+    entry.async_create_background_task(
+        hass, _sync_with_aegisbot(), f"{DOMAIN}_webhook_sync"
+    )
 
     # ------------------------------------------------------------------
     # Automation Command Scanner & Auto-Sync
