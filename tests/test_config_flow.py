@@ -75,7 +75,7 @@ async def test_flow_zeroconf_discovery(hass, mock_api):
 
     discovery_info = ZeroconfServiceInfo(
         ip_address="192.168.1.100",
-        ip_addresses=["192.168.1.100"],
+        ip_addresses=["192.168.1.100"],  # type: ignore
         port=8077,
         hostname="aegisbot.local.",
         type="_ha-aegisbot._tcp.local.",

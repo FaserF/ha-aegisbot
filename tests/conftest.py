@@ -21,7 +21,10 @@ def pytest_sessionstart(session: Any) -> None:  # noqa: ARG001
     try:
         import pytest_socket
 
-        pytest_socket.enable_sockets()
+        if hasattr(pytest_socket, "enable_socket"):
+            pytest_socket.enable_socket()
+        elif hasattr(pytest_socket, "enable_sockets"):
+            pytest_socket.enable_sockets()
     except Exception:
         pass
 
