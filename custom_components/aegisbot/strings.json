@@ -43,6 +43,9 @@
     "abort": {
       "already_configured": "This AegisBot instance is already configured.",
       "not_supported": "Installation via Home Assistant Add-on is not supported on this system."
+    },
+    "progress": {
+      "connecting": "Connecting and validating configuration..."
     }
   },
   "options": {
