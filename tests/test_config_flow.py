@@ -31,6 +31,10 @@ async def test_flow_user_success(hass, mock_api):
             context={"source": "user"},
             data={CONF_URL: "http://example.com", CONF_API_KEY: "api_key"},
         )
+        if result.get("step_id") == "privacy":
+            result = await hass.config_entries.flow.async_configure(
+                result["flow_id"], {"privacy_accepted": True}
+            )
         assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
         assert result["title"] == "http://example.com"
         assert result["data"] == {
@@ -104,6 +108,10 @@ async def test_flow_zeroconf_discovery(hass, mock_api):
             result["flow_id"],
             user_input={},
         )
+        if confirm_result.get("step_id") == "privacy":
+            confirm_result = await hass.config_entries.flow.async_configure(
+                confirm_result["flow_id"], {"privacy_accepted": True}
+            )
         assert confirm_result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
         assert confirm_result["title"] == "http://192.168.1.100:8077"
 
