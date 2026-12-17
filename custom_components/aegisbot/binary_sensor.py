@@ -117,14 +117,18 @@ class AegisBotGroupBinarySensorEntity(
     @property
     def is_on(self) -> bool:
         """Return true if the group is active."""
-        group_data = self.(coordinator.data or {}).get("groups", {}).get(self._group_id, {})
+        group_data = (
+            (self.coordinator.data or {}).get("groups", {}).get(self._group_id, {})
+        )
         return self.entity_description.is_on_fn(group_data)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
         """Return extra state attributes."""
         if self.entity_description.attributes_fn:
-            group_data = self.(coordinator.data or {}).get("groups", {}).get(self._group_id, {})
+            group_data = (
+                (self.coordinator.data or {}).get("groups", {}).get(self._group_id, {})
+            )
             return self.entity_description.attributes_fn(group_data)
         return None
 

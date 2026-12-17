@@ -25,5 +25,9 @@
   ],
   "quality_scale": "platinum",
   "requirements": [],
-  "version": "1.0.4-dev0"
+  "version": "1.0.4-dev0",
+  "dependencies": [
+    "http",
+    "panel_custom"
+  ]
 }
