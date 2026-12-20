@@ -83,8 +83,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             CONF_ALLOWED_CHAT_IDS: allowed_chat_ids,
             CONF_DEFAULT_BOT_ID: default_bot_id,
         }
-        hass.async_create_task(
-            async_load_platform(hass, Platform.NOTIFY, DOMAIN, discovery_info, {})
+        entry.async_create_background_task(
+            hass,
+            async_load_platform(hass, Platform.NOTIFY, DOMAIN, discovery_info, {}),
+            f"{DOMAIN}_notify_platform_{entry.entry_id}",
         )
 
     # Webhook Setup for Real-time AegisBot Events
@@ -244,7 +246,29 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         await _async_scan_and_sync_commands()
 
     hass.bus.async_listen(EVENT_AUTOMATION_RELOADED, _on_automation_reloaded)
-    hass.async_create_task(_async_scan_and_sync_commands())
+
+    async def _async_deferred_command_sync() -> None:
+        import asyncio
+
+        from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
+
+        if not hass.is_running:
+            started = asyncio.Event()
+            unsub = hass.bus.async_listen_once(
+                EVENT_HOMEASSISTANT_STARTED, lambda _ev: started.set()
+            )
+            try:
+                await asyncio.wait_for(started.wait(), timeout=120)
+            except TimeoutError:
+                unsub()
+            await asyncio.sleep(2.0)
+        await _async_scan_and_sync_commands()
+
+    entry.async_create_background_task(
+        hass,
+        _async_deferred_command_sync(),
+        f"{DOMAIN}_cmd_sync_{entry.entry_id}",
+    )
 
     # ------------------------------------------------------------------
     # Service Handlers & Multi-Bot Resolution
