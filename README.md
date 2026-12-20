@@ -41,21 +41,6 @@ Official AegisBot Homeassistant Integration
 
 A professional, modern Home Assistant integration for [**AegisBot**](https://github.com/FaserF/AegisBot) — the advanced Telegram (and Messenger) group defender. Monitor group health, track moderation stats, manage security protocols, and use AegisBot as a **full 1:1 Telegram Bot replacement** with smart polls, inline keyboard actions, and bidirectional real-time webhook event sync!
 
-## 🧭 Quick Links
-
-| | | | |
-| :--- | :--- | :--- | :--- |
-| [✨ Features](#-features) | [🤖 1:1 Telegram Parity](#-11-telegram-bot-parity--replacement) | [🗳️ Smart Polls](#️-smart-polls-for-meetings--food-planning) | [📦 Installation](#-installation) |
-| [⚙️ Configuration](#️-configuration) | [🛠️ Options](#️-options-flow--allowed-chat-ids-sync) | [🧱 Entities](#-entities) | [📖 Automations](#-automation-examples) |
-| [🧑‍💻 Development](#-development) | [💖 Credits](#-credits--acknowledgements) | [📄 License](#-license) | |
-
----
-
-### Why use this integration?
-
-Running both the official Home Assistant `telegram_bot` integration and AegisBot on the same Telegram Bot token causes polling conflicts (getUpdates collisions).
-This integration solves that completely: **AegisBot handles all Telegram polling and group defense**, while proxying every single Telegram action and event into Home Assistant in real time via Webhooks!
-
 ## ✨ Features
 
 - **Full 1:1 Telegram Bot Parity**:
@@ -143,18 +128,6 @@ action:
 ---
 
 <!-- ha-marketplace:exclude-start -->
-## 📦 Installation
-
-### Home Assistant Marketplace (fka HACS) (Recommended)
-
-
-1. Open Marketplace in Home Assistant.
-2. Click on the three dots in the top right corner and select **Custom repositories**.
-3. Add `FaserF/ha-aegisbot` with category **Integration**.
-4. Search for "AegisBot".
-5. Install and restart Home Assistant.
-<!-- ha-marketplace:exclude-end -->
-
 ## ⚙️ Configuration
 
 ### 🔍 Auto-Discovery (Zeroconf / mDNS & Supervisor)
@@ -185,28 +158,12 @@ In **Settings > Devices & Services > AegisBot > Configure**:
 
 ---
 
-## ❤️ Support This Project
-
-> I maintain this integration in my **free time alongside my regular job** — bug hunting, new features, testing on real hardware. Test devices cost money, and every donation helps me stay independent and free up more time for open-source work.
-
-<div align="center">
-
-[![GitHub Sponsors](https://img.shields.io/badge/Sponsor%20on-GitHub-%23EA4AAA?style=for-the-badge&logo=github-sponsors&logoColor=white)](https://github.com/sponsors/FaserF)&nbsp;&nbsp;
-
-</div>
-
----
-
 ## 🔌 Recommended Hardware & Ecosystem Links
 
 | Device / Service | Integration Use Case | Link |
 | :--- | :--- | :--- |
 | **Home Assistant Green & Official Hardware** | Recommended hardware foundation for local Home Assistant integrations | [Official Device Page →](https://fabiseitz.de/go/ha-hardware) |
 | **Home Assistant Connect ZBT-1 (Zigbee / Thread)** | Local Zigbee2MQTT, ZHA & Matter-over-Thread wireless mesh | [Official Device Page →](https://fabiseitz.de/go/ha-zigbee) |
-
-## 📄 License
-
-Distributed under the **MIT License**. See `LICENSE` for more information.
 <!-- readme:custom-end -->
 
 <!-- readme:install-start -->
@@ -237,7 +194,7 @@ Distributed under the **MIT License**. See `LICENSE` for more information.
 
 </div>
 
-More sponsorship options: [https://fabiseitz.de/sponsor.html](https://fabiseitz.de/sponsor.html)
+More sponsorship options: [https://github.com/sponsors/FaserF](https://github.com/sponsors/FaserF)
 <!-- readme:support-end -->
 
 <!-- readme:footer-start -->
