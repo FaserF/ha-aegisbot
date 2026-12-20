@@ -56,12 +56,13 @@ class AegisBotGroupLockSwitch(CoordinatorEntity[AegisBotDataCoordinator], Switch
         self._attr_unique_id = f"{entry.entry_id}_{group_id}_lock_{lock_type}"
         self._attr_translation_key = f"lock_{lock_type}"
 
-        group_data = coordinator.data["groups"].get(group_id, {})
+        group_data = (coordinator.data or {}).get("groups", {}).get(group_id, {})
         group_title = group_data.get("title", f"Group {group_id}")
 
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, f"{entry.entry_id}_group_{group_id}")},
             name=f"Group: {group_title}",
+            via_device=(DOMAIN, entry.entry_id),
         )
 
         # Disable niche locks by default to keep HA UI clean
