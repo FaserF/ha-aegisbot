@@ -130,8 +130,12 @@ GLOBAL_BINARY_SENSORS: tuple[AegisBotBinarySensorEntityDescription, ...] = (
         entity_category=EntityCategory.DIAGNOSTIC,
         is_on_fn=lambda data: data.get("health", {}).get("status") == "healthy",
         attributes_fn=lambda data: {
-            "version": data.get("health", {}).get("version"),
-            "environment": data.get("health", {}).get("environment"),
+            k: v
+            for k, v in {
+                "version": data.get("health", {}).get("version"),
+                "environment": data.get("health", {}).get("environment"),
+            }.items()
+            if v is not None
         },
     ),
     AegisBotBinarySensorEntityDescription(
