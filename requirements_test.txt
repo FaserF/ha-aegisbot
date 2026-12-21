@@ -1,7 +1,4 @@
 # Test requirements for AegisBot integration
-pytest-homeassistant-custom-component
-pytest-asyncio
-pytest-cov
+faserf-ha-templates[test] @ https://github.com/FaserF/repo-template/releases/download/v6.0.1/faserf_ha_templates-6.0.1-py3-none-any.whl
 async_timeout
 aiohttp
-faserf-ha-templates@https://github.com/FaserF/repo-template/releases/download/v2.4.0/faserf_ha_templates-2.4.0-py3-none-any.whl

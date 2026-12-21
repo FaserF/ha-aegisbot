@@ -26,6 +26,11 @@ permissions:
 deprecated: false
 pages:
   enabled: true
+frontend:
+  enabled: true
+  mode: ha-panel
+keep_local_workflows:
+- build.yml
 sponsors:
   enabled: true
   github: FaserF
