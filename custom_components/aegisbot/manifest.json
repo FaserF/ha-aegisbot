@@ -1,35 +1,33 @@
-﻿{
-    "domain":  "aegisbot",
-    "name":  "AegisBot",
-    "after_dependencies":  [
-                               "hassio",
-                               "zeroconf"
-                           ],
-    "categories":  [
-                       "messaging_notifications.chat_apps",
-                       "computers_network.monitoring"
-                   ],
-    "codeowners":  [
-                       "@FaserF"
-                   ],
-    "config_flow":  true,
-    "connectivity":  [
-                         "network"
-                     ],
-    "dependencies":  [
-                         "http",
-                         "panel_custom"
-                     ],
-    "documentation":  "https://faserf.github.io/ha-aegisbot/",
-    "integration_type":  "hub",
-    "iot_class":  "local_polling",
-    "issue_tracker":  "https://github.com/FaserF/ha-aegisbot/issues",
-    "loggers":  [
-                    "aegisbot"
-                ],
-    "quality_scale":  "platinum",
-    "requirements":  [
-
-                     ],
-    "version":  "1.0.4-dev0"
+{
+  "domain": "aegisbot",
+  "name": "AegisBot",
+  "after_dependencies": [
+    "hassio",
+    "zeroconf"
+  ],
+  "categories": [
+    "messaging_notifications.chat_apps",
+    "computers_network.monitoring"
+  ],
+  "codeowners": [
+    "@FaserF"
+  ],
+  "config_flow": true,
+  "connectivity": [
+    "network"
+  ],
+  "dependencies": [
+    "http",
+    "panel_custom"
+  ],
+  "documentation": "https://faserf.github.io/ha-aegisbot/",
+  "integration_type": "hub",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/FaserF/ha-aegisbot/issues",
+  "loggers": [
+    "aegisbot"
+  ],
+  "quality_scale": "platinum",
+  "requirements": [],
+  "version": "1.0.4-dev0"
 }
