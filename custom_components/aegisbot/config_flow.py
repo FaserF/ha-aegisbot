@@ -49,7 +49,15 @@ from .api import (
     AegisBotApiClientCommunicationError,
     AegisBotApiClientError,
 )
-from .config_flow_base import BaseConfigFlow, BaseOptionsFlow
+from .config_flow_base import (
+    BaseConfigFlow,
+    BaseOptionsFlow,
+    build_boolean_selector,
+    build_number_selector,
+    build_password_selector,
+    build_text_selector,
+    build_url_selector,
+)
 from .const import (
     CONF_ALLOWED_CHAT_IDS,
     CONF_API_KEY,
@@ -68,9 +76,9 @@ ADDON_NAME = "AegisBot"
 
 STEP_USER_DATA_SCHEMA = vol.Schema(
     {
-        vol.Required(CONF_URL): str,
-        vol.Required(CONF_API_KEY): str,
-        vol.Optional(CONF_ALLOWED_CHAT_IDS): str,
+        vol.Required(CONF_URL): build_url_selector(),
+        vol.Required(CONF_API_KEY): build_password_selector(),
+        vol.Optional(CONF_ALLOWED_CHAT_IDS): build_text_selector(),
     }
 )
 
@@ -461,11 +469,12 @@ class AegisBotOptionsFlowHandler(BaseOptionsFlow):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Manage the options."""
+        _sec = {"polling_proxy", "commands_access"}
         if user_input is not None:
-            # Sync allowed chat IDs with backend if configured
-            coordinator = self.hass.data.get(DOMAIN, {}).get(self.config_entry.entry_id)
-            if coordinator and CONF_ALLOWED_CHAT_IDS in user_input:
-                raw_chats = user_input[CONF_ALLOWED_CHAT_IDS]
+            flat = self.flatten_section_input(user_input, section_keys=_sec)
+            coordinator = self.hass.data.get(DOMAIN, {}).get(self._entry.entry_id)
+            if coordinator and CONF_ALLOWED_CHAT_IDS in flat:
+                raw_chats = flat[CONF_ALLOWED_CHAT_IDS]
                 chat_list = (
                     [x.strip() for x in raw_chats.split(",") if x.strip()]
                     if isinstance(raw_chats, str)
@@ -474,7 +483,7 @@ class AegisBotOptionsFlowHandler(BaseOptionsFlow):
                 self.hass.async_create_task(
                     coordinator.api.async_telegram_set_allowed_chats(chat_list)
                 )
-            return self.async_create_entry(title="", data=user_input)
+            return self.async_save_options(flat)
 
         current_allowed = self.config_entry.options.get(
             CONF_ALLOWED_CHAT_IDS, self.config_entry.data.get(CONF_ALLOWED_CHAT_IDS, "")
@@ -499,36 +508,27 @@ class AegisBotOptionsFlowHandler(BaseOptionsFlow):
             self.config_entry.data.get(CONF_IGNORED_COMMANDS, ""),
         )
 
+        sections = {
+            "polling_proxy": (
+                {
+                    vol.Optional("scan_interval", default=int(self.get_option("scan_interval", 30))): build_number_selector(5, 300, step=5, unit="s"),
+                    vol.Optional(CONF_ENABLE_TELEGRAM_PROXY, default=bool(current_proxy)): build_boolean_selector(),
+                    vol.Optional(CONF_AUTO_SYNC_COMMANDS, default=bool(current_sync)): build_boolean_selector(),
+                },
+                False,
+            ),
+            "commands_access": (
+                {
+                    vol.Optional(CONF_DEFAULT_BOT_ID, default=current_default_bot): build_text_selector(),
+                    vol.Optional(CONF_IGNORED_COMMANDS, default=current_ignored_cmds): build_text_selector(),
+                    vol.Optional(CONF_ALLOWED_CHAT_IDS, default=current_allowed): build_text_selector(),
+                },
+                True,
+            ),
+        }
         return self.async_show_form(
             step_id="init",
-            data_schema=vol.Schema(
-                {
-                    vol.Optional(
-                        "scan_interval",
-                        default=self.config_entry.options.get("scan_interval", 30),
-                    ): vol.All(vol.Coerce(int), vol.Range(min=5, max=300)),
-                    vol.Optional(
-                        CONF_ENABLE_TELEGRAM_PROXY,
-                        default=current_proxy,
-                    ): bool,
-                    vol.Optional(
-                        CONF_AUTO_SYNC_COMMANDS,
-                        default=current_sync,
-                    ): bool,
-                    vol.Optional(
-                        CONF_DEFAULT_BOT_ID,
-                        default=current_default_bot,
-                    ): str,
-                    vol.Optional(
-                        CONF_IGNORED_COMMANDS,
-                        default=current_ignored_cmds,
-                    ): str,
-                    vol.Optional(
-                        CONF_ALLOWED_CHAT_IDS,
-                        default=current_allowed,
-                    ): str,
-                }
-            ),
+            data_schema=self.build_section_schema(sections),
         )
 
 
