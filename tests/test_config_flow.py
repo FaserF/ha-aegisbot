@@ -142,12 +142,16 @@ async def test_options_flow(hass):
     result2 = await hass.config_entries.options.async_configure(
         result["flow_id"],
         user_input={
-            "scan_interval": 60,
-            CONF_ENABLE_TELEGRAM_PROXY: True,
-            CONF_AUTO_SYNC_COMMANDS: True,
-            CONF_DEFAULT_BOT_ID: "MainBot",
-            CONF_IGNORED_COMMANDS: "secret_cmd, admin_only",
-            CONF_ALLOWED_CHAT_IDS: "-100789, -100999",
+            "polling_proxy": {
+                "scan_interval": 60,
+                CONF_ENABLE_TELEGRAM_PROXY: True,
+                CONF_AUTO_SYNC_COMMANDS: True,
+            },
+            "commands_access": {
+                CONF_DEFAULT_BOT_ID: "MainBot",
+                CONF_IGNORED_COMMANDS: "secret_cmd, admin_only",
+                CONF_ALLOWED_CHAT_IDS: "-100789, -100999",
+            },
         },
     )
     assert result2["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
