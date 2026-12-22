@@ -155,8 +155,7 @@ def mock_api():
 
 @pytest.fixture(autouse=True)
 def stub_panel_custom_dependency(hass):
-    """Mark http/frontend/panel_custom as loaded in headless unit tests."""
-    hass.config.components.add("http")
+    """Mark frontend/panel_custom as loaded in headless unit tests."""
     hass.config.components.add("frontend")
     hass.config.components.add("panel_custom")
     yield
