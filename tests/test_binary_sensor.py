@@ -41,6 +41,8 @@ async def test_binary_sensors(hass, mock_api):
 
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
+        await hass.data[DOMAIN][entry.entry_id].async_refresh()
+        await hass.async_block_till_done()
 
         # Check global binary sensors
         state = hass.states.get("binary_sensor.aegisbot_system_global_status")
@@ -53,9 +55,7 @@ async def test_binary_sensors(hass, mock_api):
         assert state.state == "off"
 
         # Check group binary sensors
-        state = hass.states.get(
-            "binary_sensor.aegisbot_system_group_test_group_group_active"
-        )
+        state = hass.states.get("binary_sensor.group_test_group_group_active")
         assert state
         assert state.state == "on"
         assert state.attributes.get("platform") == "telegram"

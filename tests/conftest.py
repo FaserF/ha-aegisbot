@@ -151,3 +151,11 @@ def mock_api():
         )
         client.async_register_ha_webhook = AsyncMock(return_value={"success": True})
         yield client
+
+
+@pytest.fixture(autouse=True)
+def stub_panel_custom_dependency(hass):
+    """Mark frontend/panel_custom as loaded in headless unit tests."""
+    hass.config.components.add("frontend")
+    hass.config.components.add("panel_custom")
+    yield

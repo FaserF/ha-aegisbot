@@ -1,0 +1,24 @@
+line_limit:
+  exclude:
+  - path: custom_components/aegisbot/static/panel/aegisbot-panel.js
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/aegisbot/api.py
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/aegisbot/__init__.py
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/aegisbot/services.yaml
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/aegisbot/config_flow_introspection.py
+    reason: legacy pre-v8 file pending modular split
+  - path: frontend/shared/ha-ui/overview-view.ts
+    reason: legacy pre-v8 file pending modular split
+  - path: frontend/shared/ha-ui/chat.ts
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/aegisbot/config_flow_helpers.py
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/aegisbot/config_flow_base.py
+    reason: legacy pre-v8 file pending modular split
+  - path: frontend/shared/ha-ui/panel-shell/styles.ts
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/aegisbot/config_flow.py
+    reason: legacy pre-v8 file pending modular split
