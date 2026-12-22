@@ -511,17 +511,30 @@ class AegisBotOptionsFlowHandler(BaseOptionsFlow):
         sections = {
             "polling_proxy": (
                 {
-                    vol.Optional("scan_interval", default=int(self.get_option("scan_interval", 30))): build_number_selector(5, 300, step=5, unit="s"),
-                    vol.Optional(CONF_ENABLE_TELEGRAM_PROXY, default=bool(current_proxy)): build_boolean_selector(),
-                    vol.Optional(CONF_AUTO_SYNC_COMMANDS, default=bool(current_sync)): build_boolean_selector(),
+                    vol.Optional(
+                        "scan_interval",
+                        default=int(self.get_option("scan_interval", 30)),
+                    ): build_number_selector(5, 300, step=5, unit="s"),
+                    vol.Optional(
+                        CONF_ENABLE_TELEGRAM_PROXY, default=bool(current_proxy)
+                    ): build_boolean_selector(),
+                    vol.Optional(
+                        CONF_AUTO_SYNC_COMMANDS, default=bool(current_sync)
+                    ): build_boolean_selector(),
                 },
                 False,
             ),
             "commands_access": (
                 {
-                    vol.Optional(CONF_DEFAULT_BOT_ID, default=current_default_bot): build_text_selector(),
-                    vol.Optional(CONF_IGNORED_COMMANDS, default=current_ignored_cmds): build_text_selector(),
-                    vol.Optional(CONF_ALLOWED_CHAT_IDS, default=current_allowed): build_text_selector(),
+                    vol.Optional(
+                        CONF_DEFAULT_BOT_ID, default=current_default_bot
+                    ): build_text_selector(),
+                    vol.Optional(
+                        CONF_IGNORED_COMMANDS, default=current_ignored_cmds
+                    ): build_text_selector(),
+                    vol.Optional(
+                        CONF_ALLOWED_CHAT_IDS, default=current_allowed
+                    ): build_text_selector(),
                 },
                 True,
             ),
