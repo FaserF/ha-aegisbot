@@ -579,37 +579,42 @@ var nr = (e, t, n) => (n.configurable = !0, n.enumerable = !0, Reflect.decorate 
 		{
 			id: "documentation-guides",
 			title: "📖 Documentation & Guides",
-			html: "<p>&gt; Browse the interactive documentation UI at <strong><a href=\"https://faserf.github.io/ha-aegisbot/\" target=\"_blank\" rel=\"noopener noreferrer\">https://faserf.github.io/ha-aegisbot/</a></strong> — featuring full-text search, dark/light mode, configuration guides, and FAQ.</p>\n<p><a href=\"https://faserf.github.io/ha-aegisbot/security/\" target=\"_blank\" rel=\"noopener noreferrer\">🛡️ Security</a></p>\n<p><a href=\"https://img.shields.io/github/downloads/FaserF/ha-aegisbot/latest/aegisbot.zip?label=Downloads%20(Current%20release\" target=\"_blank\" rel=\"noopener noreferrer\">![Downloads (Current release)</a>&amp;style=flat-square)](https://github.com/FaserF/ha-aegisbot/releases)</p>\n<p>A professional, modern Home Assistant integration for <a href=\"https://github.com/FaserF/AegisBot\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>AegisBot</strong></a> — the advanced Telegram (and Messenger) group defender. Monitor group health, track moderation stats, manage security protocols, and use AegisBot as a <strong>full 1:1 Telegram Bot replacement</strong> with smart polls, inline keyboard actions, and bidirectional real-time webhook event sync!</p>"
+			html: "<p>&gt; Browse the interactive documentation UI at <strong><a href=\"https://faserf.github.io/ha-aegisbot/\" target=\"_blank\" rel=\"noopener noreferrer\">https://faserf.github.io/ha-aegisbot/</a></strong> — featuring full-text search, dark/light mode, configuration guides, and FAQ.</p>\n<p><a href=\"https://faserf.github.io/ha-aegisbot/security/\" target=\"_blank\" rel=\"noopener noreferrer\">🛡️ Security</a></p>"
 		},
 		{
-			id: "features",
-			title: "✨ Features",
-			html: "<ul>\n<li><strong>Full 1:1 Telegram Bot Parity</strong>:</li>\n</ul>\n<p>  - <code>notify.aegisbot</code> drop-in notification platform supporting HTML/Markdown, photos, videos, documents, audio, locations, inline keyboards, and polls.</p>\n<p>  - Native services for all Telegram actions: <code>send_message</code>, <code>send_photo</code>, <code>send_video</code>, <code>send_document</code>, <code>send_animation</code>, <code>send_voice</code>, <code>send_location</code>, <code>send_poll</code>, <code>stop_poll</code>, <code>edit_message</code>, <code>edit_caption</code>, <code>edit_replymarkup</code>, <code>delete_message</code>, <code>answer_callback_query</code>, <code>leave_chat</code>.</p>\n<ul>\n<li><strong>Smart Polls (Meeting Coordination &amp; Meal Planning)</strong>:</li>\n</ul>\n<p>  - Create native Telegram polls from Home Assistant automations.</p>\n<p>  - AegisBot automatically tracks voter choices, computes real-time consensus, and fires <code>aegisbot_poll_result</code> events back to Home Assistant when consensus or majority is reached!</p>\n<ul>\n<li><strong>Real-Time Push Events via Webhooks</strong>:</li>\n</ul>\n<p>  - Receive real-time Telegram events in Home Assistant: <code>aegisbot_command</code>, <code>aegisbot_text</code>, <code>aegisbot_callback</code>, <code>aegisbot_poll_update</code>, <code>aegisbot_poll_answer</code>, <code>aegisbot_poll_result</code>.</p>\n<p>  - Automatic bidirectional sync of <code>allowed_chat_ids</code> between Home Assistant and AegisBot.</p>\n<ul>\n<li><strong>Real-time Monitoring &amp; Moderation</strong>:</li>\n</ul>\n<p>  - <strong>Global Stats</strong>: Protected groups, active warnings, and blocked spam links across all groups.</p>\n<p>  - <strong>Group Health</strong>: Per-group health scores and warning counters.</p>\n<p>  - <strong>Content Locks</strong>: Switches for Media, Links, RTL, Buttons, Stickers, and more.</p>\n<p>  - <strong>Moderation Actions</strong>: <code>ban_user</code>, <code>unban_user</code>, <code>mute_user</code>, <code>warn_user</code>, <code>broadcast</code>, <code>adjust_reputation</code>, <code>apply_preset</code>.</p>\n<p>---</p>"
+			id: "architecture-overview",
+			title: "🏗️ Architecture Overview",
+			html: "<p>Official AegisBot Homeassistant Integration (<code>v1.0.4-dev0</code>)</p>\n<ul>\n<li><strong>Type:</strong> <code>ha-integration</code></li>\n<li><strong>Repository:</strong> <code>https://github.com/FaserF/ha-aegisbot</code></li>\n<li><strong>HA Domain:</strong> <code>aegisbot</code> (<code>local_polling</code>)</li>\n<li><strong>Detected CLI Flags:</strong> 13 option(s)</li>\n</ul>"
 		},
 		{
-			id: "1-1-telegram-bot-parity-replacement",
-			title: "🤖 1:1 Telegram Bot Parity & Replacement",
-			html: "<h4>Notification Service (<code>notify.aegisbot</code>)</h4>\n<pre><code>\naction: notify.aegisbot\ndata:\n  message: &quot;🚨 Front door movement detected!&quot;\n  title: &quot;Home Security&quot;\n  target: -100123456789\n  data:\n    photo: &quot;https://example.com/snapshot.jpg&quot;\n    inline_keyboard:\n      - [&quot;Turn On Lights:light_on&quot;, &quot;Siren Alarm:sound_alarm&quot;]\n</code></pre>\n<h4>Direct Service Calls (<code>aegisbot.send_message</code>, <code>aegisbot.send_photo</code>, etc.)</h4>\n<pre><code>\naction: aegisbot.send_message\ndata:\n  target: -100123456789\n  message: &quot;&lt;b&gt;System Update:&lt;/b&gt; All backups completed successfully.&quot;\n  parse_mode: html\n  inline_keyboard:\n    - [&quot;View Status:view_status&quot;, &quot;Dismiss:dismiss&quot;]\n</code></pre>\n<p>---</p>"
+			id: "prerequisites",
+			title: "📋 Prerequisites",
+			html: "<ul>\n<li>Home Assistant <code>2025.1.0+</code></li>\n<li>HACS / Home Assistant Marketplace (recommended) or manual copy</li>\n</ul>"
 		},
 		{
-			id: "smart-polls-for-meetings-food-planning",
-			title: "🗳️ Smart Polls for Meetings & Food Planning",
-			html: "<p>Send interactive polls and let AegisBot automatically compute the winning option:</p>\n<pre><code>\naction: aegisbot.send_poll\ndata:\n  target: -100123456789\n  question: &quot;Wann wollen wir uns zum Essen treffen?&quot;\n  options:\n    - &quot;Freitag 18:00 Uhr&quot;\n    - &quot;Freitag 19:30 Uhr&quot;\n    - &quot;Samstag 18:00 Uhr&quot;\n  category: &quot;meeting&quot;\n  allows_multiple_answers: true\n  is_anonymous: false\n</code></pre>\n<h4>Automation on Poll Result / Consensus:</h4>\n<pre><code>\nalias: &quot;AegisBot Meeting Poll Consensus Handler&quot;\ntrigger:\n  - platform: event\n    event_type: aegisbot_poll_result\ncondition:\n  - condition: template\n    value_template: &quot;{{ trigger.event.data.status == 'consensus' }}&quot;\naction:\n  - action: notify.aegisbot\n    data:\n      target: &quot;{{ trigger.event.data.chat_id }}&quot;\n      message: &quot;🎉 Treffen steht fest: &lt;b&gt;{{ trigger.event.data.winning_options[0].text }}&lt;/b&gt;!&quot;\n</code></pre>\n<p>---</p>"
+			id: "quickstart",
+			title: "🚀 Quickstart",
+			html: "<p>1. Install via <strong>Home Assistant Marketplace (fka HACS)</strong> or copy <code>custom_components/aegisbot</code> into your HA <code>/config/custom_components/</code>.</p>\n<p>2. Restart Home Assistant.</p>\n<p>3. Go to <strong>Settings → Devices &amp; Services → Add Integration</strong> and select <strong>AegisBot</strong>.</p>"
 		},
 		{
 			id: "configuration",
 			title: "⚙️ Configuration",
-			html: "<h4>🔍 Auto-Discovery (Zeroconf / mDNS &amp; Supervisor)</h4>\n<ul>\n<li><strong>Automatic Detection</strong>: Home Assistant discovers AegisBot automatically via Zeroconf (<code>_ha-aegisbot._tcp.local.</code>).</li>\n<li><strong>Supervisor Integration</strong>: When using the official Add-on, internal URL and authentication token are prefilled automatically.</li>\n</ul>\n<h4>🛠️ Options Flow &amp; Allowed Chat IDs Sync</h4>\n<p>In <strong>Settings &gt; Devices &amp; Services &gt; AegisBot &gt; Configure</strong>:</p>\n<ul>\n<li>Set <strong>Scan Interval</strong> (seconds).</li>\n<li>Configure <strong>Allowed Telegram Chat IDs</strong> (comma-separated). Changes are immediately synchronized with your AegisBot server.</li>\n</ul>\n<p>---</p>"
+			html: "<p>| Key | Scope | Type | Description |</p>\n<p>| :--- | :--- | :--- | :--- |</p>\n<p>| <code>url</code> | <code>config:user</code> | <code>string/auto</code> | Instance URL |</p>\n<p>| <code>api_key</code> | <code>config:user, config:discovery_confirm</code> | <code>string/auto</code> | API Key |</p>\n<p>| <code>allowed_chat_ids</code> | <code>config:user, config:discovery_confirm, options:init</code> | <code>string/auto</code> | Allowed Chat IDs (comma-separated, optional) |</p>\n<p>| <code>manual_setup</code> | <code>config:hassio_confirm</code> | <code>string/auto</code> | Configure manual/standalone URL instead |</p>\n<p>| <code>privacy_accepted</code> | <code>config:privacy</code> | <code>string/auto</code> | I understand and accept this data processing |</p>\n<p>| <code>scan_interval</code> | <code>options:init</code> | <code>option</code> | Scan Interval (seconds) |</p>\n<p>| <code>enable_telegram_proxy</code> | <code>options:init</code> | <code>option</code> | Enable Telegram Bot &amp; Notify Proxy Mode |</p>\n<p>| <code>auto_sync_commands</code> | <code>options:init</code> | <code>option</code> | Auto-sync commands from HA automations to Telegram |</p>\n<p>| <code>default_bot_id</code> | <code>options:init</code> | <code>option</code> | Default Bot ID or Username (optional) |</p>\n<p>| <code>ignored_commands</code> | <code>options:init</code> | <code>option</code> | Ignored Commands (comma-separated, won't sync to Telegram menu) |</p>"
 		},
 		{
-			id: "entities",
-			title: "🧱 Entities",
-			html: "<p>| Platform | Category | Entities |</p>\n<p>| :--- | :--- | :--- |</p>\n<p>| <strong>Sensor</strong> | Global | Protected Groups, Active Warnings, AI FAQ Count, Malicious Links |</p>\n<p>| <strong>Sensor</strong> | Per Group | Health Score, 7d Events, Warning Count |</p>\n<p>| <strong>Binary Sensor</strong> | System | AegisBot Status, Database Status |</p>\n<p>| <strong>Binary Sensor</strong> | Per Group | Group Active State |</p>\n<p>| <strong>Switch</strong> | Per Group | Lock Media, Lock Links, Lock RTL, Lock Buttons, Lock Stickers, etc. |</p>\n<p>| <strong>Button</strong> | System | Sync Global Filters, Vacuum Database, Run Maintenance Test |</p>\n<p>| <strong>Notify</strong> | Communication | <code>notify.aegisbot</code> |</p>\n<p>---</p>"
+			id: "services-endpoints",
+			title: "🔌 Services & Endpoints",
+			html: "<p><strong>Home Assistant Services:</strong> <code>aegisbot.adjust_reputation</code>, <code>aegisbot.answer_callback_query</code>, <code>aegisbot.apply_preset</code>, <code>aegisbot.ban_user</code>, <code>aegisbot.broadcast</code>, <code>aegisbot.close_forum_topic</code>, <code>aegisbot.copy_message</code>, <code>aegisbot.create_forum_topic</code>, <code>aegisbot.delete_forum_topic</code>, <code>aegisbot.delete_message</code>, <code>aegisbot.edit_caption</code>, <code>aegisbot.edit_forum_topic</code>, <code>aegisbot.edit_live_location</code>, <code>aegisbot.edit_message</code>, <code>aegisbot.edit_message_media</code>, <code>aegisbot.edit_replymarkup</code>, <code>aegisbot.forward_message</code>, <code>aegisbot.leave_chat</code>, <code>aegisbot.maintenance_cleanup</code>, <code>aegisbot.maintenance_live_test</code>, <code>aegisbot.maintenance_purge</code>, <code>aegisbot.maintenance_vacuum</code>, <code>aegisbot.mark_notifications_read</code>, <code>aegisbot.mute_user</code>, <code>aegisbot.pin_message</code>, <code>aegisbot.reopen_forum_topic</code>, <code>aegisbot.send_animation</code>, <code>aegisbot.send_audio</code>, <code>aegisbot.send_chat_action</code>, <code>aegisbot.send_contact</code>, <code>aegisbot.send_dice</code>, <code>aegisbot.send_document</code>, <code>aegisbot.send_location</code>, <code>aegisbot.send_message</code>, <code>aegisbot.send_photo</code>, <code>aegisbot.send_poll</code>, <code>aegisbot.send_sticker</code>, <code>aegisbot.send_venue</code>, <code>aegisbot.send_video</code>, <code>aegisbot.send_video_note</code>, <code>aegisbot.send_voice</code>, <code>aegisbot.set_chat_description</code>, <code>aegisbot.set_chat_title</code>, <code>aegisbot.set_message_reaction</code>, <code>aegisbot.stop_live_location</code>, <code>aegisbot.stop_poll</code>, <code>aegisbot.sync_filters</code>, <code>aegisbot.unban_user</code>, <code>aegisbot.unpin_all_messages</code>, <code>aegisbot.unpin_message</code>, <code>aegisbot.warn_user</code>, <code>aegisbot.whatsapp_action</code></p>"
 		},
 		{
-			id: "recommended-hardware-ecosystem-links",
-			title: "🔌 Recommended Hardware & Ecosystem Links",
-			html: "<p>| Device / Service | Integration Use Case | Link |</p>\n<p>| :--- | :--- | :--- |</p>\n<p>| <strong>Home Assistant Green &amp; Official Hardware</strong> | Recommended hardware foundation for local Home Assistant integrations | <a href=\"https://fabiseitz.de/go/ha-hardware\" target=\"_blank\" rel=\"noopener noreferrer\">Official Device Page →</a> |</p>\n<p>| <strong>Home Assistant Connect ZBT-1 (Zigbee / Thread)</strong> | Local Zigbee2MQTT, ZHA &amp; Matter-over-Thread wireless mesh | <a href=\"https://fabiseitz.de/go/ha-zigbee\" target=\"_blank\" rel=\"noopener noreferrer\">Official Device Page →</a> |</p>"
+			id: "automatic-faserf-ecosystem-connectors",
+			title: "🔗 Automatic FaserF Ecosystem Connectors",
+			html: "<p>| Connector | Protocol | Integration |</p>\n<p>| :--- | :--- | :--- |</p>\n<p>| <strong>Home Assistant Supervisor / Core</strong> | <code>native</code> | Standardized <code>faserf-ha-templates</code> / <code>faserf-addon-sdk</code> lifecycle &amp; repairs |</p>"
+		},
+		{
+			id: "troubleshooting",
+			title: "🛠️ Troubleshooting",
+			html: "<ul>\n<li><code>addon_install_error</code>: Failed to install the AegisBot Add-on via Supervisor.</li>\n<li><code>cannot_connect</code>: Failed to connect to AegisBot. Check URL and connectivity.</li>\n<li><code>invalid_auth</code>: Invalid API Key. Please verify your credentials.</li>\n<li><code>invalid_url</code>: Invalid URL format.</li>\n<li><code>no_results</code>: No matching results found. Please adjust your search.</li>\n<li><code>privacy_required</code>: Please confirm the data processing notice to continue.</li>\n<li><code>timeout</code>: Connection timed out. Please try again.</li>\n<li><code>unknown</code>: An unexpected error occurred.</li>\n</ul>"
 		},
 		{
 			id: "installation",
@@ -678,10 +683,14 @@ var nr = (e, t, n) => (n.configurable = !0, n.enumerable = !0, Reflect.decorate 
 				description: "Do you want to install and start the official {addon} Add-on?"
 			},
 			privacy: {
-				data: { privacy_accepted: "I understand and accept this data processing" },
+				data: {
+					privacy_accepted: "I understand and accept this data processing",
+					sentinel_issues_opt_in: "Optional: Share redacted error & diagnostic reports via HA Sentinel",
+					sentinel_analytics_opt_in: "Optional: Share anonymous usage counters via HA Sentinel"
+				},
 				dataDescriptions: {},
 				title: "Data Processing & Privacy",
-				description: "**{integration_name}** — Transparency Summary:\n\n- **Data processed:** {data_scope}\n- **External APIs / Data sources:** {external_apis}\n- **Destination:** {destination}\n- **Update frequency:** {frequency}\n- **Local storage:** {storage}"
+				description: "**{integration_name}** — Transparency Summary:\n\n- **Data processed:** {data_scope}\n- **External APIs / Data sources:** {external_apis}\n- **Destination:** {destination}\n- **Update frequency:** {frequency}\n- **Local storage:** {storage}\n\n{sentinel_status_hint}"
 			},
 			init: {
 				data: {
@@ -703,6 +712,8 @@ var nr = (e, t, n) => (n.configurable = !0, n.enumerable = !0, Reflect.decorate 
 			allowed_chat_ids: "Allowed Telegram Chat IDs (comma-separated)",
 			manual_setup: "Configure manual/standalone URL instead",
 			privacy_accepted: "I understand and accept this data processing",
+			sentinel_issues_opt_in: "Optional: Share redacted error & diagnostic reports via HA Sentinel",
+			sentinel_analytics_opt_in: "Optional: Share anonymous usage counters via HA Sentinel",
 			scan_interval: "Scan Interval (seconds)",
 			enable_telegram_proxy: "Enable Telegram Bot & Notify Proxy Mode",
 			auto_sync_commands: "Auto-sync commands from HA automations to Telegram",
