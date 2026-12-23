@@ -36,6 +36,51 @@ async def test_setup_unload_entry(hass, mock_api):
         await hass.async_block_till_done()
 
         assert entry.entry_id not in hass.data[DOMAIN]
+        assert not hass.services.has_service(DOMAIN, "ban_user")
+
+
+async def test_multi_entry_unload_keeps_services(hass, mock_api):
+    """Unloading one entry keeps services until the last entry is unloaded."""
+    with patch(
+        "custom_components.aegisbot.coordinator.AegisBotApiClient",
+        return_value=mock_api,
+    ):
+        mock_api.async_get_data.return_value = {"status": "healthy"}
+        mock_api.async_get_stats.return_value = {"data": {}}
+        mock_api.async_get_group_health.return_value = []
+        mock_api.async_get_all_locks.return_value = []
+        mock_api.async_get_security_intel.return_value = {"data": {"stats": {}}}
+
+        entry1 = MockConfigEntry(
+            domain=DOMAIN,
+            data={"url": "http://one.example.com", "api_key": "k1"},
+            entry_id="entry_1",
+        )
+        entry2 = MockConfigEntry(
+            domain=DOMAIN,
+            data={"url": "http://two.example.com", "api_key": "k2"},
+            entry_id="entry_2",
+            options={"scan_interval": 60},
+        )
+        entry1.add_to_hass(hass)
+        assert await hass.config_entries.async_setup(entry1.entry_id)
+        await hass.async_block_till_done()
+
+        entry2.add_to_hass(hass)
+        assert await hass.config_entries.async_setup(entry2.entry_id)
+        await hass.async_block_till_done()
+
+        assert (
+            hass.data[DOMAIN][entry2.entry_id].update_interval.total_seconds() == 60
+        )
+
+        assert await hass.config_entries.async_unload(entry1.entry_id)
+        await hass.async_block_till_done()
+        assert hass.services.has_service(DOMAIN, "ban_user")
+
+        assert await hass.config_entries.async_unload(entry2.entry_id)
+        await hass.async_block_till_done()
+        assert not hass.services.has_service(DOMAIN, "ban_user")
 
 
 async def test_services_registration(hass, mock_api):

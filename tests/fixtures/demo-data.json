@@ -2,11 +2,6 @@
   "schema_version": 1,
   "domain": "aegisbot",
   "integration_name": "AegisBot",
-  "panel": {
-    "element": "aegisbot-panel",
-    "entry": "custom_components/aegisbot/static/panel/aegisbot-panel.js",
-    "title": "AegisBot"
-  },
   "config_entries": [
     {
       "entry_id": "aegisbot_demo_entry",

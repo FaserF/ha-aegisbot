@@ -18,7 +18,7 @@
   ],
   "dependencies": [
     "http",
-    "panel_custom"
+    "webhook"
   ],
   "documentation": "https://faserf.github.io/ha-aegisbot/",
   "integration_type": "hub",
@@ -29,5 +29,10 @@
   ],
   "quality_scale": "platinum",
   "requirements": [],
-  "version": "1.0.4-dev0"
+  "version": "1.0.4-dev0",
+  "zeroconf": [
+    {
+      "type": "_ha-aegisbot._tcp.local."
+    }
+  ]
 }

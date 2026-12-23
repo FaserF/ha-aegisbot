@@ -2,17 +2,22 @@
 
 from __future__ import annotations
 
+import asyncio
+import hashlib
+import hmac
+import json
 import logging
+import secrets
 from typing import Any
 
 from aiohttp import web
 from homeassistant.components import webhook
-from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import Platform
+from homeassistant.config_entries import ConfigEntry, ConfigEntryState
+from homeassistant.const import EVENT_HOMEASSISTANT_STARTED, Platform
 from homeassistant.core import Event, HomeAssistant, ServiceCall
-from homeassistant.helpers.discovery import async_load_platform
 
 from .const import (
+    ALLOWED_WEBHOOK_EVENTS,
     CONF_ALLOWED_CHAT_IDS,
     CONF_AUTO_SYNC_COMMANDS,
     CONF_BOT,
@@ -21,10 +26,14 @@ from .const import (
     CONF_ENABLE_TELEGRAM_PROXY,
     CONF_IGNORED_COMMANDS,
     CONF_WEBHOOK_ID,
+    CONF_WEBHOOK_SECRET,
     DOMAIN,
     EVENT_AEGISBOT_TEXT,
+    WEBHOOK_SECRET_HEADER,
+    WEBHOOK_SIGNATURE_HEADER,
 )
 from .coordinator import AegisBotDataCoordinator
+from .services import async_remove_all_services, register_admin_services
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -39,11 +48,120 @@ CORE_PLATFORMS: list[Platform] = [
 ]
 
 
+def _verify_webhook_auth(
+    request: web.Request,
+    raw_body: bytes,
+    webhook_secret: str,
+) -> bool:
+    """Verify HMAC-SHA256 signature or shared secret header in constant time."""
+    if not webhook_secret:
+        return False
+
+    headers = getattr(request, "headers", None) or {}
+    sig_header = headers.get(WEBHOOK_SIGNATURE_HEADER) or headers.get(
+        WEBHOOK_SIGNATURE_HEADER.lower()
+    )
+    if isinstance(sig_header, str) and sig_header.strip():
+        provided = sig_header.strip()
+        if provided.lower().startswith("sha256="):
+            provided = provided[7:]
+        expected = hmac.new(
+            webhook_secret.encode("utf-8"),
+            raw_body,
+            hashlib.sha256,
+        ).hexdigest()
+        return hmac.compare_digest(expected.lower(), provided.lower())
+
+    secret_header = headers.get(WEBHOOK_SECRET_HEADER) or headers.get(
+        WEBHOOK_SECRET_HEADER.lower()
+    )
+    if isinstance(secret_header, str) and secret_header:
+        return hmac.compare_digest(webhook_secret, secret_header)
+
+    return False
+
+
+def _ensure_webhook_credentials(
+    hass: HomeAssistant, entry: ConfigEntry
+) -> tuple[str, str]:
+    """Return existing cryptographic webhook credentials or generate and persist them."""
+    webhook_id = entry.data.get(CONF_WEBHOOK_ID)
+    webhook_secret = entry.data.get(CONF_WEBHOOK_SECRET)
+    updates: dict[str, Any] = {}
+    if not webhook_id:
+        webhook_id = webhook.async_generate_id()
+        updates[CONF_WEBHOOK_ID] = webhook_id
+    if not webhook_secret:
+        webhook_secret = secrets.token_urlsafe(32)
+        updates[CONF_WEBHOOK_SECRET] = webhook_secret
+    if updates:
+        hass.config_entries.async_update_entry(
+            entry, data={**entry.data, **updates}
+        )
+    return str(webhook_id), str(webhook_secret)
+
+
+async def _async_update_listener(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Reload config entry when options change."""
+    if entry.state is ConfigEntryState.LOADED:
+        await hass.config_entries.async_reload(entry.entry_id)
+
+
+def _discover_automation_commands(
+    hass: HomeAssistant,
+    ignored_set: set[str],
+) -> dict[str, str]:
+    """Scan Home Assistant automations for Telegram command triggers."""
+    discovered: dict[str, str] = {}
+    raw_configs = hass.data.get("automation_config") or []
+    if isinstance(raw_configs, dict):
+        raw_configs = list(raw_configs.values())
+
+    def _collect_from_triggers(triggers: Any, alias: str) -> None:
+        if isinstance(triggers, dict):
+            triggers = [triggers]
+        if not isinstance(triggers, list):
+            return
+        for trig in triggers:
+            if not isinstance(trig, dict):
+                continue
+            if trig.get("event_type") not in ("aegisbot_command", "telegram_command"):
+                continue
+            if "platform" in trig and trig.get("platform") != "event":
+                continue
+            ev_data = trig.get("event_data") or {}
+            cmd = ev_data.get("command")
+            if not cmd:
+                continue
+            clean_cmd = str(cmd).lstrip("/").split("@")[0].strip().lower()
+            if clean_cmd and clean_cmd not in ignored_set and clean_cmd not in discovered:
+                discovered[clean_cmd] = alias or f"Command /{clean_cmd}"
+
+    for auto_conf in raw_configs:
+        if not isinstance(auto_conf, dict):
+            continue
+        alias = auto_conf.get("alias") or auto_conf.get("description") or ""
+        _collect_from_triggers(
+            auto_conf.get("trigger") or auto_conf.get("triggers") or [],
+            alias,
+        )
+
+    for state in hass.states.async_all("automation"):
+        desc = state.attributes.get("friendly_name") or state.entity_id
+        _collect_from_triggers(state.attributes.get("triggers") or [], desc)
+
+    return discovered
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up AegisBot from a config entry."""
+    webhook_id, webhook_secret = _ensure_webhook_credentials(hass, entry)
+
     coordinator = AegisBotDataCoordinator(hass, entry)
+    await coordinator.async_config_entry_first_refresh()
 
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
+    entry.async_on_unload(entry.add_update_listener(_async_update_listener))
 
     enable_telegram_proxy = entry.options.get(
         CONF_ENABLE_TELEGRAM_PROXY,
@@ -64,52 +182,46 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     await hass.config_entries.async_forward_entry_setups(entry, platforms)
 
-    entry.async_create_background_task(
-        hass,
-        coordinator.async_refresh(),
-        f"{DOMAIN}_first_refresh_{entry.entry_id}",
-    )
-
-    # Allowed Chat IDs resolution
     allowed_chat_ids = entry.options.get(
         CONF_ALLOWED_CHAT_IDS, entry.data.get(CONF_ALLOWED_CHAT_IDS, [])
     )
     if isinstance(allowed_chat_ids, str):
         allowed_chat_ids = [x.strip() for x in allowed_chat_ids.split(",") if x.strip()]
 
-    # Load Notify platform if enabled
-    if enable_telegram_proxy:
-        discovery_info = {
-            "entry_id": entry.entry_id,
-            CONF_ALLOWED_CHAT_IDS: allowed_chat_ids,
-            CONF_DEFAULT_BOT_ID: default_bot_id,
-        }
-        entry.async_create_background_task(
-            hass,
-            async_load_platform(hass, Platform.NOTIFY, DOMAIN, discovery_info, {}),
-            f"{DOMAIN}_notify_platform_{entry.entry_id}",
-        )
-
-    # Webhook Setup for Real-time AegisBot Events
-    webhook_id = entry.data.get(CONF_WEBHOOK_ID) or f"{DOMAIN}_{entry.entry_id}"
-
     async def handle_webhook(
-        hass: HomeAssistant, webhook_id: str, request: web.Request
+        hass: HomeAssistant, _webhook_id: str, request: web.Request
     ) -> web.Response:
-        """Handle incoming webhook requests from AegisBot."""
+        """Handle incoming authenticated webhook requests from AegisBot."""
         try:
-            payload = await request.json()
-        except Exception:
+            raw_body = await request.read()
+        except Exception as err:
+            _LOGGER.debug("Failed to read webhook body: %s", err)
+            return web.Response(status=400, text="Invalid request body")
+
+        if not _verify_webhook_auth(request, raw_body, webhook_secret):
+            _LOGGER.warning("Rejected unauthorized AegisBot webhook request")
+            return web.Response(status=401, text="Unauthorized")
+
+        try:
+            payload = json.loads(raw_body.decode("utf-8"))
+        except (ValueError, UnicodeDecodeError):
             return web.Response(status=400, text="Invalid JSON")
 
-        event_type = payload.get("event_type")
+        if not isinstance(payload, dict):
+            return web.Response(status=400, text="Invalid payload")
+
+        event_type = payload.get("event_type") or EVENT_AEGISBOT_TEXT
+        if (
+            not isinstance(event_type, str)
+            or event_type not in ALLOWED_WEBHOOK_EVENTS
+        ):
+            _LOGGER.warning("Rejected disallowed AegisBot webhook event: %s", event_type)
+            return web.Response(status=403, text="Event type not allowed")
+
         event_data = payload.get("event_data") or payload.get("data") or payload
-
-        if event_type:
-            hass.bus.async_fire(event_type, event_data)
-        else:
-            hass.bus.async_fire(EVENT_AEGISBOT_TEXT, event_data)
-
+        if not isinstance(event_data, dict):
+            event_data = {"value": event_data}
+        hass.bus.async_fire(event_type, event_data)
         return web.Response(status=200, text="OK")
 
     try:
@@ -120,10 +232,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             webhook_id,
             handle_webhook,
         )
-    except Exception as ex:
+    except ValueError as ex:
         _LOGGER.debug("Webhook registration notice: %s", ex)
 
-    # Sync Webhook & Allowed Chats to AegisBot in background
     async def _sync_with_aegisbot() -> None:
         try:
             api_conf = getattr(hass.config, "api", None)
@@ -136,28 +247,23 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 webhook_id=webhook_id,
                 ha_url=ha_url,
                 allowed_chat_ids=allowed_chat_ids,
+                webhook_secret=webhook_secret,
             )
             remote_chats = await coordinator.api.async_telegram_get_allowed_chats()
             if remote_chats and not allowed_chat_ids:
                 new_opts = dict(entry.options)
                 new_opts[CONF_ALLOWED_CHAT_IDS] = remote_chats
                 hass.config_entries.async_update_entry(entry, options=new_opts)
-        except Exception as e:
-            _LOGGER.debug("Initial AegisBot webhook sync failed: %s", e)
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.debug("Initial AegisBot webhook sync failed: %s", err)
 
     entry.async_create_background_task(
-        hass, _sync_with_aegisbot(), f"{DOMAIN}_webhook_sync"
+        hass, _sync_with_aegisbot(), f"{DOMAIN}_webhook_sync_{entry.entry_id}"
     )
 
-    # ------------------------------------------------------------------
-    # Automation Command Scanner & Auto-Sync
-    # ------------------------------------------------------------------
-
     async def _async_scan_and_sync_commands() -> None:
-        """Scan Home Assistant automations for Telegram commands and sync to bot."""
         if not auto_sync_commands or not enable_telegram_proxy:
             return
-
         raw_ignored = entry.options.get(
             CONF_IGNORED_COMMANDS, entry.data.get(CONF_IGNORED_COMMANDS, "")
         )
@@ -166,93 +272,34 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             if isinstance(raw_ignored, str)
             else {str(x).strip().lstrip("/").lower() for x in raw_ignored}
         )
+        discovered = _discover_automation_commands(hass, ignored_set)
+        if not discovered:
+            return
+        payload_cmds = [
+            {"command": cmd, "description": desc[:256]}
+            for cmd, desc in discovered.items()
+        ]
+        try:
+            await coordinator.api.async_sync_commands(
+                commands=payload_cmds,
+                bot_id=default_bot_id,
+            )
+            _LOGGER.info(
+                "Auto-synced %d automation commands to AegisBot: %s",
+                len(payload_cmds),
+                list(discovered.keys()),
+            )
+        except Exception as ex:  # noqa: BLE001
+            _LOGGER.debug("Failed to auto-sync commands to AegisBot: %s", ex)
 
-        discovered_commands: dict[str, str] = {}
-
-        # 1. Inspect automation config from hass.data
-        raw_configs = hass.data.get("automation_config") or []
-        if isinstance(raw_configs, dict):
-            raw_configs = list(raw_configs.values())
-
-        for auto_conf in raw_configs:
-            if not isinstance(auto_conf, dict):
-                continue
-            triggers = auto_conf.get("trigger") or auto_conf.get("triggers") or []
-            if isinstance(triggers, dict):
-                triggers = [triggers]
-            alias = auto_conf.get("alias") or auto_conf.get("description") or ""
-
-            for trig in triggers:
-                if not isinstance(trig, dict):
-                    continue
-                if trig.get("platform") == "event":
-                    ev_type = trig.get("event_type")
-                    if ev_type in ("aegisbot_command", "telegram_command"):
-                        ev_data = trig.get("event_data") or {}
-                        cmd = ev_data.get("command")
-                        if cmd:
-                            clean_cmd = (
-                                str(cmd).lstrip("/").split("@")[0].strip().lower()
-                            )
-                            if (
-                                clean_cmd
-                                and clean_cmd not in ignored_set
-                                and clean_cmd not in discovered_commands
-                            ):
-                                discovered_commands[clean_cmd] = (
-                                    alias or f"Command /{clean_cmd}"
-                                )
-
-        # 2. Inspect entity states for automations
-        for state in hass.states.async_all("automation"):
-            desc = state.attributes.get("friendly_name") or state.entity_id
-            # If trigger metadata is attached in attributes
-            extra_triggers = state.attributes.get("triggers") or []
-            for trig in extra_triggers:
-                if isinstance(trig, dict) and trig.get("event_type") in (
-                    "aegisbot_command",
-                    "telegram_command",
-                ):
-                    ev_data = trig.get("event_data") or {}
-                    cmd = ev_data.get("command")
-                    if cmd:
-                        clean_cmd = str(cmd).lstrip("/").split("@")[0].strip().lower()
-                        if (
-                            clean_cmd
-                            and clean_cmd not in ignored_set
-                            and clean_cmd not in discovered_commands
-                        ):
-                            discovered_commands[clean_cmd] = desc
-
-        if discovered_commands:
-            payload_cmds = [
-                {"command": cmd, "description": desc[:256]}
-                for cmd, desc in discovered_commands.items()
-            ]
-            try:
-                await coordinator.api.async_sync_commands(
-                    commands=payload_cmds,
-                    bot_id=default_bot_id,
-                )
-                _LOGGER.info(
-                    "Auto-synced %d automation commands to AegisBot: %s",
-                    len(payload_cmds),
-                    list(discovered_commands.keys()),
-                )
-            except Exception as ex:
-                _LOGGER.debug("Failed to auto-sync commands to AegisBot: %s", ex)
-
-    # Trigger scan on startup & on automation reloads
-    async def _on_automation_reloaded(event: Event) -> None:
+    async def _on_automation_reloaded(_event: Event) -> None:
         await _async_scan_and_sync_commands()
 
-    hass.bus.async_listen(EVENT_AUTOMATION_RELOADED, _on_automation_reloaded)
+    entry.async_on_unload(
+        hass.bus.async_listen(EVENT_AUTOMATION_RELOADED, _on_automation_reloaded)
+    )
 
     async def _async_deferred_command_sync() -> None:
-        import asyncio
-
-        from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
-
         if not hass.is_running:
             started = asyncio.Event()
             unsub = hass.bus.async_listen_once(
@@ -270,10 +317,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         _async_deferred_command_sync(),
         f"{DOMAIN}_cmd_sync_{entry.entry_id}",
     )
-
-    # ------------------------------------------------------------------
-    # Service Handlers & Multi-Bot Resolution
-    # ------------------------------------------------------------------
 
     def _resolve_target(call: ServiceCall) -> list[Any]:
         target = (
@@ -303,125 +346,18 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             hass, coordinator, _resolve_target, _resolve_bot
         )
 
-    # Legacy & Bot Administration Services
-    async def handle_ban_user(call: ServiceCall) -> None:
-        group_id = call.data["group_id"]
-        user_id = call.data["user_id"]
-        duration = call.data.get("duration")
-        reason = call.data.get("reason")
-        await coordinator.api.async_ban_user(group_id, user_id, duration, reason)
-
-    async def handle_unban_user(call: ServiceCall) -> None:
-        group_id = call.data["group_id"]
-        user_id = call.data["user_id"]
-        await coordinator.api.async_unban_user(group_id, user_id)
-
-    async def handle_mute_user(call: ServiceCall) -> None:
-        group_id = call.data["group_id"]
-        user_id = call.data["user_id"]
-        duration = call.data["duration"]
-        reason = call.data.get("reason")
-        await coordinator.api.async_mute_user(group_id, user_id, duration, reason)
-
-    async def handle_warn_user(call: ServiceCall) -> None:
-        group_id = call.data["group_id"]
-        user_id = call.data["user_id"]
-        reason = call.data["reason"]
-        await coordinator.api.async_warn_user(group_id, user_id, reason)
-
-    async def handle_broadcast(call: ServiceCall) -> None:
-        text = call.data["text"]
-        group_ids = call.data.get("group_ids")
-        platform = call.data.get("platform")
-        await coordinator.api.async_broadcast(
-            text=text, group_ids=group_ids, platform=platform
-        )
-
-    async def handle_adjust_reputation(call: ServiceCall) -> None:
-        user_id = call.data["user_id"]
-        delta = call.data["delta"]
-        reason = call.data.get("reason")
-        group_id = call.data.get("group_id")
-        await coordinator.api.async_adjust_reputation(
-            user_id=user_id, delta=delta, reason=reason, group_id=group_id
-        )
-
-    async def handle_apply_preset(call: ServiceCall) -> None:
-        group_id = call.data["group_id"]
-        preset_name = call.data["preset_name"]
-        await coordinator.api.async_apply_preset(
-            group_id=group_id, preset_name=preset_name
-        )
-        await coordinator.async_request_refresh()
-
-    async def handle_maintenance_cleanup(call: ServiceCall) -> None:
-        days = call.data.get("days")
-        await coordinator.api.async_maintenance_cleanup(days=days)
-        await coordinator.async_request_refresh()
-
-    async def handle_maintenance_purge(call: ServiceCall) -> None:
-        group_id = call.data["group_id"]
-        await coordinator.api.async_maintenance_purge(group_id=group_id)
-        await coordinator.async_request_refresh()
-
-    async def handle_mark_notifications_read(call: ServiceCall) -> None:
-        notification_ids = call.data.get("notification_ids")
-        await coordinator.api.async_mark_notifications_read(
-            notification_ids=notification_ids
-        )
-
-    async def handle_whatsapp_action(call: ServiceCall) -> None:
-        action = call.data["action"]
-        data = call.data.get("data")
-        await coordinator.api.async_whatsapp_action(action=action, data=data)
-        await coordinator.async_request_refresh()
-
-    async def handle_maintenance_vacuum(call: ServiceCall) -> None:
-        await coordinator.api.async_maintenance_vacuum()
-        await coordinator.async_request_refresh()
-
-    async def handle_maintenance_live_test(call: ServiceCall) -> None:
-        await coordinator.api.async_maintenance_live_test()
-        await coordinator.async_request_refresh()
-
-    async def handle_sync_filters(call: ServiceCall) -> None:
-        await coordinator.api.async_sync_filters()
-        await coordinator.async_request_refresh()
-
-    # Register admin services
-    hass.services.async_register(DOMAIN, "ban_user", handle_ban_user)
-    hass.services.async_register(DOMAIN, "unban_user", handle_unban_user)
-    hass.services.async_register(DOMAIN, "mute_user", handle_mute_user)
-    hass.services.async_register(DOMAIN, "warn_user", handle_warn_user)
-    hass.services.async_register(DOMAIN, "broadcast", handle_broadcast)
-    hass.services.async_register(DOMAIN, "adjust_reputation", handle_adjust_reputation)
-    hass.services.async_register(DOMAIN, "apply_preset", handle_apply_preset)
-    hass.services.async_register(DOMAIN, "sync_filters", handle_sync_filters)
-    hass.services.async_register(
-        DOMAIN, "maintenance_vacuum", handle_maintenance_vacuum
-    )
-    hass.services.async_register(
-        DOMAIN, "maintenance_cleanup", handle_maintenance_cleanup
-    )
-    hass.services.async_register(DOMAIN, "maintenance_purge", handle_maintenance_purge)
-    hass.services.async_register(
-        DOMAIN, "maintenance_live_test", handle_maintenance_live_test
-    )
-    hass.services.async_register(
-        DOMAIN, "mark_notifications_read", handle_mark_notifications_read
-    )
-    hass.services.async_register(DOMAIN, "whatsapp_action", handle_whatsapp_action)
-
+    register_admin_services(hass, coordinator)
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Unload a config entry."""
-    webhook_id = entry.data.get(CONF_WEBHOOK_ID) or f"{DOMAIN}_{entry.entry_id}"
-    try:
-        webhook.async_unregister(hass, webhook_id)
-    except Exception:
-        pass
+    webhook_id = entry.data.get(CONF_WEBHOOK_ID)
+    if webhook_id:
+        try:
+            webhook.async_unregister(hass, webhook_id)
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.debug("Failed to unregister webhook %s: %s", webhook_id, err)
 
     enable_telegram_proxy = entry.options.get(
         CONF_ENABLE_TELEGRAM_PROXY,
@@ -432,6 +368,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         platforms.append(Platform.NOTIFY)
 
     if unload_ok := await hass.config_entries.async_unload_platforms(entry, platforms):
-        hass.data[DOMAIN].pop(entry.entry_id)
+        hass.data.get(DOMAIN, {}).pop(entry.entry_id, None)
+        if not hass.data.get(DOMAIN):
+            async_remove_all_services(hass)
 
     return unload_ok

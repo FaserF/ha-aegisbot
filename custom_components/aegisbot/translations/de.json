@@ -25,6 +25,21 @@
           "manual_setup": "Manuell / Standalone-URL konfigurieren"
         }
       },
+      "reauth_confirm": {
+        "title": "AegisBot erneut authentifizieren",
+        "description": "Der API-Schlüssel für {url} ist nicht mehr gültig. Geben Sie einen neuen API-Schlüssel ein.",
+        "data": {
+          "api_key": "API-Schlüssel"
+        }
+      },
+      "reconfigure": {
+        "title": "AegisBot neu konfigurieren",
+        "description": "Aktualisieren Sie die Instanz-URL und den API-Schlüssel für AegisBot.",
+        "data": {
+          "url": "Instanz-URL",
+          "api_key": "API-Schlüssel"
+        }
+      },
       "privacy": {
         "title": "Datenverarbeitung & Datenschutz",
         "description": "**{integration_name}** — Transparenz-Übersicht:\n\n- **Verarbeitete Daten:** {data_scope}\n- **Externe APIs / Datenquellen:** {external_apis}\n- **Ziel:** {destination}\n- **Aktualisierung:** {frequency}\n- **Lokale Speicherung:** {storage}\n\n{sentinel_status_hint}",
@@ -188,6 +203,9 @@
       },
       "lock_markdown": {
         "name": "Markdown sperren"
+      },
+      "lock_invites": {
+        "name": "Einladungen sperren"
       }
     },
     "button": {

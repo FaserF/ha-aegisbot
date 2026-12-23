@@ -34,6 +34,7 @@ LOCK_TYPES = [
     "emails",
     "usernames",
     "markdown",
+    "invites",
 ]
 
 
@@ -62,7 +63,7 @@ class AegisBotGroupLockSwitch(CoordinatorEntity[AegisBotDataCoordinator], Switch
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, f"{entry.entry_id}_group_{group_id}")},
             name=f"Group: {group_title}",
-            via_device=(DOMAIN, entry.entry_id),
+            via_device=(DOMAIN, entry.entry_id),  # type: ignore[typeddict-unknown-key]
         )
 
         # Disable niche locks by default to keep HA UI clean

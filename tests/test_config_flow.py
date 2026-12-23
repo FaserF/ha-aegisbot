@@ -44,10 +44,10 @@ async def test_flow_user_success(hass, mock_api):
             )
         assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
         assert result["title"] == "http://example.com"
-        assert result["data"] == {
-            CONF_URL: "http://example.com",
-            CONF_API_KEY: "api_key",
-        }
+        assert result["data"][CONF_URL] == "http://example.com"
+        assert result["data"][CONF_API_KEY] == "api_key"
+        assert result["data"].get("webhook_id")
+        assert result["data"].get("webhook_secret")
 
 
 async def test_flow_user_cannot_connect(hass, mock_api):
@@ -298,7 +298,7 @@ async def test_flow_hassio_discovery_already_configured_different_repo_hash(hass
     entry = MockConfigEntry(
         domain=DOMAIN,
         unique_id="edfe50eb_aegisbot",
-        data={CONF_URL: "http://aegis.tailnet.fabiseitz.de:8077", CONF_API_KEY: "test"},
+        data={CONF_URL: "http://example.com:8077", CONF_API_KEY: "test"},
     )
     entry.add_to_hass(hass)
 

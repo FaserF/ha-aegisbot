@@ -8,10 +8,10 @@ from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
-from .const import CONF_API_KEY, DOMAIN
+from .const import CONF_API_KEY, CONF_WEBHOOK_SECRET, DOMAIN
 from .coordinator import AegisBotDataCoordinator
 
-REDACT_CONFIG = {CONF_API_KEY}
+REDACT_CONFIG = {CONF_API_KEY, CONF_WEBHOOK_SECRET}
 
 
 async def async_get_config_entry_diagnostics(

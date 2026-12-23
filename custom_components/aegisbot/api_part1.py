@@ -345,6 +345,7 @@ class _AegisBotApiClientPart1Mixin:
         webhook_id: str,
         ha_url: str | None = None,
         allowed_chat_ids: list[Any] | str | None = None,
+        webhook_secret: str | None = None,
     ) -> dict[str, Any]:
         """Register Home Assistant Webhook ID with AegisBot for real-time event push."""
         payload: dict[str, Any] = {"webhook_id": webhook_id}
@@ -352,6 +353,8 @@ class _AegisBotApiClientPart1Mixin:
             payload["ha_url"] = ha_url
         if allowed_chat_ids is not None:
             payload["allowed_chat_ids"] = allowed_chat_ids
+        if webhook_secret:
+            payload["webhook_secret"] = webhook_secret
 
         return await self._api_wrapper(
             method="post",

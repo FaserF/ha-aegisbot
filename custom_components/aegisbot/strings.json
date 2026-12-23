@@ -25,6 +25,21 @@
           "manual_setup": "Configure manual/standalone URL instead"
         }
       },
+      "reauth_confirm": {
+        "title": "Re-authenticate AegisBot",
+        "description": "The API key for {url} is no longer valid. Enter a new API key to reconnect.",
+        "data": {
+          "api_key": "API Key"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure AegisBot",
+        "description": "Update the instance URL and API key for AegisBot.",
+        "data": {
+          "url": "Instance URL",
+          "api_key": "API Key"
+        }
+      },
       "privacy": {
         "title": "Data Processing & Privacy",
         "description": "**{integration_name}** — Transparency Summary:\n\n- **Data processed:** {data_scope}\n- **External APIs / Data sources:** {external_apis}\n- **Destination:** {destination}\n- **Update frequency:** {frequency}\n- **Local storage:** {storage}\n\n{sentinel_status_hint}",
@@ -188,6 +203,9 @@
       },
       "lock_markdown": {
         "name": "Lock Markdown"
+      },
+      "lock_invites": {
+        "name": "Lock Invites"
       }
     },
     "button": {

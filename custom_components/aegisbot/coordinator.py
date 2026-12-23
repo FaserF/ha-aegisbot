@@ -8,17 +8,31 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 try:
-    from homeassistant.helpers.update_coordinator import UpdateFailedUnreachable  # type: ignore[attr-defined]
+    from homeassistant.helpers.update_coordinator import (  # type: ignore[attr-defined]
+        UpdateFailedUnreachable,
+    )
 except ImportError:
-    UpdateFailedUnreachable = UpdateFailed  # type: ignore[misc,assignment]
+    UpdateFailedUnreachable = UpdateFailed
 
-from .api import AegisBotApiClient, AegisBotApiClientError
-from .const import CONF_API_KEY, CONF_URL, DEFAULT_UPDATE_INTERVAL, DOMAIN, LOGGER
+from .api import (
+    AegisBotApiClient,
+    AegisBotApiClientAuthenticationError,
+    AegisBotApiClientError,
+)
+from .const import (
+    CONF_API_KEY,
+    CONF_SCAN_INTERVAL,
+    CONF_URL,
+    DEFAULT_UPDATE_INTERVAL,
+    DOMAIN,
+    LOGGER,
+)
 
 
 def get_system_device_id(hass: HomeAssistant, entry: ConfigEntry) -> str:
@@ -39,12 +53,21 @@ class AegisBotDataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         """Initialize."""
+        raw_interval = entry.options.get(
+            CONF_SCAN_INTERVAL,
+            entry.data.get(CONF_SCAN_INTERVAL, DEFAULT_UPDATE_INTERVAL),
+        )
+        try:
+            interval_seconds = max(5, int(raw_interval))
+        except (TypeError, ValueError):
+            interval_seconds = DEFAULT_UPDATE_INTERVAL
+
         super().__init__(
             hass,
             LOGGER,
             config_entry=entry,
             name=DOMAIN,
-            update_interval=timedelta(seconds=DEFAULT_UPDATE_INTERVAL),
+            update_interval=timedelta(seconds=interval_seconds),
         )
         self.entry = entry
         self.api = AegisBotApiClient(
@@ -56,7 +79,6 @@ class AegisBotDataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     async def _async_update_data(self) -> dict[str, Any]:
         """Update data via library."""
         try:
-            # Fetch all required data in parallel
             (
                 health,
                 stats,
@@ -76,11 +98,14 @@ class AegisBotDataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 return_exceptions=True,
             )
 
-            # Re-raise if critical endpoint failed with error
-            if isinstance(health, Exception):
-                raise health
+            if isinstance(health, AegisBotApiClientAuthenticationError):
+                raise ConfigEntryAuthFailed(
+                    f"Authentication failed: {health}"
+                ) from health
+            if isinstance(health, BaseException):
+                raise UpdateFailed(f"Error communicating with API: {health}") from health
 
-            lock_map = {}
+            lock_map: dict[Any, Any] = {}
             if isinstance(locks, list):
                 lock_map = {
                     lock_data["group_id"]: lock_data["locks"] for lock_data in locks
@@ -111,6 +136,10 @@ class AegisBotDataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     else (whatsapp if isinstance(whatsapp, dict) else {})
                 ),
             }
+        except ConfigEntryAuthFailed:
+            raise
+        except AegisBotApiClientAuthenticationError as error:
+            raise ConfigEntryAuthFailed(f"Authentication failed: {error}") from error
         except AegisBotApiClientError as error:
             msg = str(error)
             if any(k in msg.lower() for k in ("timeout", "connect", "unreachable")):

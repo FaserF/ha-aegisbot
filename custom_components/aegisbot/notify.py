@@ -49,9 +49,44 @@ async def async_setup_entry(
     entry: ConfigEntry,
     async_add_entities: Any,
 ) -> None:
-    """Set up the notify platform for AegisBot."""
-    # ConfigEntry notify setup is handled through async_get_service / forward setups
-    pass
+    """Set up the notify entity platform for AegisBot."""
+    from homeassistant.components.notify import NotifyEntity
+    from homeassistant.helpers.device_registry import DeviceInfo
+
+    coordinator: AegisBotDataCoordinator = hass.data[DOMAIN][entry.entry_id]
+    allowed_chat_ids = entry.options.get(
+        CONF_ALLOWED_CHAT_IDS, entry.data.get(CONF_ALLOWED_CHAT_IDS, [])
+    )
+    if isinstance(allowed_chat_ids, str):
+        allowed_chat_ids = [x.strip() for x in allowed_chat_ids.split(",") if x.strip()]
+    default_bot_id = entry.options.get(
+        CONF_DEFAULT_BOT_ID, entry.data.get(CONF_DEFAULT_BOT_ID)
+    )
+    service = AegisBotNotificationService(
+        coordinator=coordinator,
+        default_chat_ids=allowed_chat_ids,
+        default_bot_id=default_bot_id,
+    )
+
+    class _AegisBotNotifyEntity(NotifyEntity):
+        """Entity exposing AegisBot notifications."""
+
+        _attr_has_entity_name = True
+        _attr_name = "Notifications"
+        _attr_unique_id = f"{entry.entry_id}_notify"
+        _attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, entry.entry_id)},
+            name="AegisBot System",
+            manufacturer="AegisBot",
+        )
+
+        async def async_send_message(
+            self, message: str, title: str | None = None
+        ) -> None:
+            """Send a notification message through AegisBot."""
+            await service.async_send_message(message=message, title=title)
+
+    async_add_entities([_AegisBotNotifyEntity()])
 
 
 class AegisBotNotificationService(BaseNotificationService):
