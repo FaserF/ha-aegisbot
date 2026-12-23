@@ -44,7 +44,7 @@ Official AegisBot Homeassistant Integration (`v1.0.4-dev0`)
 - **Type:** `ha-integration`
 - **Repository:** `https://github.com/FaserF/ha-aegisbot`
 - **HA Domain:** `aegisbot` (`local_polling`)
-- **Detected CLI Flags:** 3 option(s)
+- **Detected CLI Flags:** 13 option(s)
 
 ## 📋 Prerequisites
 
