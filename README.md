@@ -35,136 +35,65 @@ Official AegisBot Homeassistant Integration
 [🛡️ Security](https://faserf.github.io/ha-aegisbot/security/)
 <!-- readme:docs-end -->
 
-<!-- readme:custom-start -->
-[![Downloads (Current release)](https://img.shields.io/github/downloads/FaserF/ha-aegisbot/latest/aegisbot.zip?label=Downloads%20(Current%20release)&style=flat-square)](https://github.com/FaserF/ha-aegisbot/releases)
-<!-- ha-marketplace:exclude-end -->
+<!-- readme:auto-start -->
 
-A professional, modern Home Assistant integration for **AegisBot** — the advanced Telegram (and Messenger) group defender. Monitor group health, track moderation stats, manage security protocols, and use AegisBot as a **full 1:1 Telegram Bot replacement** with smart polls, inline keyboard actions, and bidirectional real-time webhook event sync!
+## 🏗️ Architecture Overview
 
-## ✨ Features
+Official AegisBot Homeassistant Integration (`v1.0.4-dev0`)
 
-- **Full 1:1 Telegram Bot Parity**:
-  - `notify.aegisbot` drop-in notification platform supporting HTML/Markdown, photos, videos, documents, audio, locations, inline keyboards, and polls.
-  - Native services for all Telegram actions: `send_message`, `send_photo`, `send_video`, `send_document`, `send_animation`, `send_voice`, `send_location`, `send_poll`, `stop_poll`, `edit_message`, `edit_caption`, `edit_replymarkup`, `delete_message`, `answer_callback_query`, `leave_chat`.
-- **Smart Polls (Meeting Coordination & Meal Planning)**:
-  - Create native Telegram polls from Home Assistant automations.
-  - AegisBot automatically tracks voter choices, computes real-time consensus, and fires `aegisbot_poll_result` events back to Home Assistant when consensus or majority is reached!
-- **Real-Time Push Events via Webhooks**:
-  - Receive real-time Telegram events in Home Assistant: `aegisbot_command`, `aegisbot_text`, `aegisbot_callback`, `aegisbot_poll_update`, `aegisbot_poll_answer`, `aegisbot_poll_result`.
-  - Automatic bidirectional sync of `allowed_chat_ids` between Home Assistant and AegisBot.
-- **Real-time Monitoring & Moderation**:
-  - **Global Stats**: Protected groups, active warnings, and blocked spam links across all groups.
-  - **Group Health**: Per-group health scores and warning counters.
-  - **Content Locks**: Switches for Media, Links, RTL, Buttons, Stickers, and more.
-  - **Moderation Actions**: `ban_user`, `unban_user`, `mute_user`, `warn_user`, `broadcast`, `adjust_reputation`, `apply_preset`.
+- **Type:** `ha-integration`
+- **Repository:** `https://github.com/FaserF/ha-aegisbot`
+- **HA Domain:** `aegisbot` (`local_polling`)
+- **Detected CLI Flags:** 3 option(s)
 
----
+## 📋 Prerequisites
 
-## 🤖 1:1 Telegram Bot Parity & Replacement
+- Home Assistant `2025.1.0+`
+- HACS / Home Assistant Marketplace (recommended) or manual copy
 
-### Notification Service (`notify.aegisbot`)
+## 🚀 Quickstart
 
-```yaml
-action: notify.aegisbot
-data:
-  message: "🚨 Front door movement detected!"
-  title: "Home Security"
-  target: -100123456789
-  data:
-    photo: "https://example.com/snapshot.jpg"
-    inline_keyboard:
-      - ["Turn On Lights:light_on", "Siren Alarm:sound_alarm"]
-```
+1. Install via **Home Assistant Marketplace (fka HACS)** or copy `custom_components/aegisbot` into your HA `/config/custom_components/`.
+2. Restart Home Assistant.
+3. Go to **Settings → Devices & Services → Add Integration** and select **AegisBot**.
 
-### Direct Service Calls (`aegisbot.send_message`, `aegisbot.send_photo`, etc.)
-
-```yaml
-action: aegisbot.send_message
-data:
-  target: -100123456789
-  message: "<b>System Update:</b> All backups completed successfully."
-  parse_mode: html
-  inline_keyboard:
-    - ["View Status:view_status", "Dismiss:dismiss"]
-```
-
----
-
-## 🗳️ Smart Polls for Meetings & Food Planning
-
-Send interactive polls and let AegisBot automatically compute the winning option:
-
-```yaml
-action: aegisbot.send_poll
-data:
-  target: -100123456789
-  question: "Wann wollen wir uns zum Essen treffen?"
-  options:
-    - "Freitag 18:00 Uhr"
-    - "Freitag 19:30 Uhr"
-    - "Samstag 18:00 Uhr"
-  category: "meeting"
-  allows_multiple_answers: true
-  is_anonymous: false
-```
-
-### Automation on Poll Result / Consensus:
-
-```yaml
-alias: "AegisBot Meeting Poll Consensus Handler"
-trigger:
-  - platform: event
-    event_type: aegisbot_poll_result
-condition:
-  - condition: template
-    value_template: "{{ trigger.event.data.status == 'consensus' }}"
-action:
-  - action: notify.aegisbot
-    data:
-      target: "{{ trigger.event.data.chat_id }}"
-      message: "🎉 Treffen steht fest: <b>{{ trigger.event.data.winning_options[0].text }}</b>!"
-```
-
----
-
-<!-- ha-marketplace:exclude-start -->
 ## ⚙️ Configuration
 
-### 🔍 Auto-Discovery (Zeroconf / mDNS & Supervisor)
+| Key | Scope | Type | Description |
+| :--- | :--- | :--- | :--- |
+| `url` | `config:user` | `string/auto` | Instance URL |
+| `api_key` | `config:user, config:discovery_confirm` | `string/auto` | API Key |
+| `allowed_chat_ids` | `config:user, config:discovery_confirm, options:init` | `string/auto` | Allowed Chat IDs (comma-separated, optional) |
+| `manual_setup` | `config:hassio_confirm` | `string/auto` | Configure manual/standalone URL instead |
+| `privacy_accepted` | `config:privacy` | `string/auto` | I understand and accept this data processing |
+| `scan_interval` | `options:init` | `option` | Scan Interval (seconds) |
+| `enable_telegram_proxy` | `options:init` | `option` | Enable Telegram Bot & Notify Proxy Mode |
+| `auto_sync_commands` | `options:init` | `option` | Auto-sync commands from HA automations to Telegram |
+| `default_bot_id` | `options:init` | `option` | Default Bot ID or Username (optional) |
+| `ignored_commands` | `options:init` | `option` | Ignored Commands (comma-separated, won't sync to Telegram menu) |
 
-- **Automatic Detection**: Home Assistant discovers AegisBot automatically via Zeroconf (`_ha-aegisbot._tcp.local.`).
-- **Supervisor Integration**: When using the official Add-on, internal URL and authentication token are prefilled automatically.
+## 🔌 Services & Endpoints
 
-### 🛠️ Options Flow & Allowed Chat IDs Sync
+**Home Assistant Services:** `aegisbot.adjust_reputation`, `aegisbot.answer_callback_query`, `aegisbot.apply_preset`, `aegisbot.ban_user`, `aegisbot.broadcast`, `aegisbot.close_forum_topic`, `aegisbot.copy_message`, `aegisbot.create_forum_topic`, `aegisbot.delete_forum_topic`, `aegisbot.delete_message`, `aegisbot.edit_caption`, `aegisbot.edit_forum_topic`, `aegisbot.edit_live_location`, `aegisbot.edit_message`, `aegisbot.edit_message_media`, `aegisbot.edit_replymarkup`, `aegisbot.forward_message`, `aegisbot.leave_chat`, `aegisbot.maintenance_cleanup`, `aegisbot.maintenance_live_test`, `aegisbot.maintenance_purge`, `aegisbot.maintenance_vacuum`, `aegisbot.mark_notifications_read`, `aegisbot.mute_user`, `aegisbot.pin_message`, `aegisbot.reopen_forum_topic`, `aegisbot.send_animation`, `aegisbot.send_audio`, `aegisbot.send_chat_action`, `aegisbot.send_contact`, `aegisbot.send_dice`, `aegisbot.send_document`, `aegisbot.send_location`, `aegisbot.send_message`, `aegisbot.send_photo`, `aegisbot.send_poll`, `aegisbot.send_sticker`, `aegisbot.send_venue`, `aegisbot.send_video`, `aegisbot.send_video_note`, `aegisbot.send_voice`, `aegisbot.set_chat_description`, `aegisbot.set_chat_title`, `aegisbot.set_message_reaction`, `aegisbot.stop_live_location`, `aegisbot.stop_poll`, `aegisbot.sync_filters`, `aegisbot.unban_user`, `aegisbot.unpin_all_messages`, `aegisbot.unpin_message`, `aegisbot.warn_user`, `aegisbot.whatsapp_action`
 
-In **Settings > Devices & Services > AegisBot > Configure**:
+## 🔗 Automatic FaserF Ecosystem Connectors
 
-- Set **Scan Interval** (seconds).
-- Configure **Allowed Telegram Chat IDs** (comma-separated). Changes are immediately synchronized with your AegisBot server.
-
----
-
-## 🧱 Entities
-
-| Platform | Category | Entities |
+| Connector | Protocol | Integration |
 | :--- | :--- | :--- |
-| **Sensor** | Global | Protected Groups, Active Warnings, AI FAQ Count, Malicious Links |
-| **Sensor** | Per Group | Health Score, 7d Events, Warning Count |
-| **Binary Sensor** | System | AegisBot Status, Database Status |
-| **Binary Sensor** | Per Group | Group Active State |
-| **Switch** | Per Group | Lock Media, Lock Links, Lock RTL, Lock Buttons, Lock Stickers, etc. |
-| **Button** | System | Sync Global Filters, Vacuum Database, Run Maintenance Test |
-| **Notify** | Communication | `notify.aegisbot` |
+| **Home Assistant Supervisor / Core** | `native` | Standardized `faserf-ha-templates` / `faserf-addon-sdk` lifecycle & repairs |
 
----
+## 🛠️ Troubleshooting
 
-## 🔌 Recommended Hardware & Ecosystem Links
+- `addon_install_error`: Failed to install the AegisBot Add-on via Supervisor.
+- `cannot_connect`: Failed to connect to AegisBot. Check URL and connectivity.
+- `invalid_auth`: Invalid API Key. Please verify your credentials.
+- `invalid_url`: Invalid URL format.
+- `no_results`: No matching results found. Please adjust your search.
+- `privacy_required`: Please confirm the data processing notice to continue.
+- `timeout`: Connection timed out. Please try again.
+- `unknown`: An unexpected error occurred.
 
-| Device / Service | Integration Use Case | Link |
-| :--- | :--- | :--- |
-| **Home Assistant Green & Official Hardware** | Recommended hardware foundation for local Home Assistant integrations | [Official Device Page →](https://fabiseitz.de/go/ha-hardware) |
-| **Home Assistant Connect ZBT-1 (Zigbee / Thread)** | Local Zigbee2MQTT, ZHA & Matter-over-Thread wireless mesh | [Official Device Page →](https://fabiseitz.de/go/ha-zigbee) |
-<!-- readme:custom-end -->
+<!-- readme:auto-end -->
 
 <!-- readme:install-start -->
 <!-- ha-marketplace:exclude-start -->
