@@ -29,8 +29,7 @@ pages:
 frontend:
   enabled: true
   mode: ha-panel
-keep_local_workflows:
-- build.yml
+keep_local_workflows: []
 sponsors:
   enabled: true
   github: FaserF
