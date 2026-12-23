@@ -31,7 +31,7 @@ except ImportError:
         from homeassistant.components.zeroconf import (  # type: ignore[no-redef,assignment,attr-defined]
             ZeroconfServiceInfo,
         )
-    except ImportError, ModuleNotFoundError:
+    except (ImportError, ModuleNotFoundError):
         from unittest.mock import MagicMock
 
         ZeroconfServiceInfo = MagicMock()  # type: ignore[misc,assignment]
@@ -127,7 +127,7 @@ class AegisBotConfigFlow(BaseConfigFlow, domain=DOMAIN):  # type: ignore
             )
 
             return AddonManager(self.hass, LOGGER, ADDON_NAME, slug)
-        except ImportError, AttributeError:
+        except (ImportError, AttributeError):
             return None
 
     async def _async_prefill_addon_info(self, slug: str) -> None:
@@ -376,7 +376,7 @@ class AegisBotConfigFlow(BaseConfigFlow, domain=DOMAIN):  # type: ignore
             from homeassistant.components.hassio import (
                 AddonState,  # type: ignore[attr-defined]
             )
-        except ImportError, AttributeError:
+        except (ImportError, AttributeError):
             return await self.async_step_user()
 
         for slug in [ADDON_STABLE_SLUG, ADDON_EDGE_SLUG, "local_aegisbot", "aegisbot"]:
