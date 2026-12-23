@@ -298,7 +298,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if enable_telegram_proxy:
         from .telegram_proxy_register import register_telegram_proxy_services
 
-        register_telegram_proxy_services(hass, coordinator, _resolve_target, _resolve_bot)
+        register_telegram_proxy_services(
+            hass, coordinator, _resolve_target, _resolve_bot
+        )
 
     # Legacy & Bot Administration Services
     async def handle_ban_user(call: ServiceCall) -> None:

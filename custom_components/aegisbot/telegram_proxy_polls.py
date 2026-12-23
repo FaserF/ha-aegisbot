@@ -20,7 +20,9 @@ CORE_PLATFORMS: list[Platform] = [
 ]
 
 
-def build_poll_handlers(coordinator: Any, _resolve_target: Any, _resolve_bot: Any) -> dict[str, Any]:
+def build_poll_handlers(
+    coordinator: Any, _resolve_target: Any, _resolve_bot: Any
+) -> dict[str, Any]:
     """Create Telegram proxy service handlers."""
 
     async def handle_send_poll(call: ServiceCall) -> None:
@@ -157,7 +159,6 @@ def build_poll_handlers(coordinator: Any, _resolve_target: Any, _resolve_bot: An
             cache_time=cache_time,
             bot_id=bot,
         )
-
 
     return {
         "handle_send_poll": handle_send_poll,

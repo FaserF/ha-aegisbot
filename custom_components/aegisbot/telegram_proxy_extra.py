@@ -20,15 +20,15 @@ CORE_PLATFORMS: list[Platform] = [
 ]
 
 
-def build_extra_handlers(coordinator: Any, _resolve_target: Any, _resolve_bot: Any) -> dict[str, Any]:
+def build_extra_handlers(
+    coordinator: Any, _resolve_target: Any, _resolve_bot: Any
+) -> dict[str, Any]:
     """Create Telegram proxy service handlers."""
 
     async def handle_send_audio(call: ServiceCall) -> None:
         """Handle send_audio service call."""
         targets = _resolve_target(call)
-        audio = (
-            call.data.get("file") or call.data.get("url") or call.data.get("audio")
-        )
+        audio = call.data.get("file") or call.data.get("url") or call.data.get("audio")
         caption = (
             call.data.get("caption")
             or call.data.get("message")
@@ -77,9 +77,7 @@ def build_extra_handlers(coordinator: Any, _resolve_target: Any, _resolve_bot: A
         """Handle send_sticker service call."""
         targets = _resolve_target(call)
         sticker = (
-            call.data.get("file")
-            or call.data.get("url")
-            or call.data.get("sticker")
+            call.data.get("file") or call.data.get("url") or call.data.get("sticker")
         )
         data = call.data.get("data") or {}
         inline_keyboard = call.data.get("inline_keyboard") or data.get(
@@ -133,9 +131,7 @@ def build_extra_handlers(coordinator: Any, _resolve_target: Any, _resolve_bot: A
         """Handle send_video_note service call."""
         targets = _resolve_target(call)
         video_note = (
-            call.data.get("file")
-            or call.data.get("url")
-            or call.data.get("video_note")
+            call.data.get("file") or call.data.get("url") or call.data.get("video_note")
         )
         data = call.data.get("data") or {}
         duration = call.data.get("duration") or data.get("duration")
@@ -293,9 +289,7 @@ def build_extra_handlers(coordinator: Any, _resolve_target: Any, _resolve_bot: A
         """Handle edit_message_media service call."""
         targets = _resolve_target(call)
         message_id = call.data["message_id"]
-        media = (
-            call.data.get("file") or call.data.get("url") or call.data.get("media")
-        )
+        media = call.data.get("file") or call.data.get("url") or call.data.get("media")
         media_type = call.data.get("media_type", "photo")
         caption = call.data.get("caption") or call.data.get("message")
         parse_mode = call.data.get("parse_mode", "HTML")
@@ -370,7 +364,6 @@ def build_extra_handlers(coordinator: Any, _resolve_target: Any, _resolve_bot: A
                 is_big=is_big,
                 bot_id=bot,
             )
-
 
     return {
         "handle_send_audio": handle_send_audio,

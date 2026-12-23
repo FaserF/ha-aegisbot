@@ -20,9 +20,10 @@ CORE_PLATFORMS: list[Platform] = [
 ]
 
 
-def build_media_handlers(coordinator: Any, _resolve_target: Any, _resolve_bot: Any) -> dict[str, Any]:
+def build_media_handlers(
+    coordinator: Any, _resolve_target: Any, _resolve_bot: Any
+) -> dict[str, Any]:
     """Create Telegram proxy service handlers."""
-
 
     async def handle_send_message(call: ServiceCall) -> None:
         """Handle send_message (1:1 Telegram compatible)."""
@@ -156,9 +157,7 @@ def build_media_handlers(coordinator: Any, _resolve_target: Any, _resolve_bot: A
         """Handle send_document (1:1 Telegram compatible)."""
         targets = _resolve_target(call)
         file_path = (
-            call.data.get("file")
-            or call.data.get("document")
-            or call.data.get("url")
+            call.data.get("file") or call.data.get("document") or call.data.get("url")
         )
         caption = (
             call.data.get("caption")
@@ -202,9 +201,7 @@ def build_media_handlers(coordinator: Any, _resolve_target: Any, _resolve_bot: A
         """Handle send_animation (1:1 Telegram compatible)."""
         targets = _resolve_target(call)
         file_path = (
-            call.data.get("file")
-            or call.data.get("animation")
-            or call.data.get("url")
+            call.data.get("file") or call.data.get("animation") or call.data.get("url")
         )
         caption = (
             call.data.get("caption")
@@ -314,7 +311,6 @@ def build_media_handlers(coordinator: Any, _resolve_target: Any, _resolve_bot: A
                 message_thread_id=message_thread_id,
                 bot_id=bot,
             )
-
 
     return {
         "handle_send_message": handle_send_message,

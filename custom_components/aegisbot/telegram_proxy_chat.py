@@ -20,7 +20,9 @@ CORE_PLATFORMS: list[Platform] = [
 ]
 
 
-def build_chat_handlers(coordinator: Any, _resolve_target: Any, _resolve_bot: Any) -> dict[str, Any]:
+def build_chat_handlers(
+    coordinator: Any, _resolve_target: Any, _resolve_bot: Any
+) -> dict[str, Any]:
     """Create Telegram proxy service handlers."""
 
     async def handle_forward_message(call: ServiceCall) -> None:
@@ -202,7 +204,6 @@ def build_chat_handlers(coordinator: Any, _resolve_target: Any, _resolve_bot: An
         bot = _resolve_bot(call)
         for t in targets:
             await coordinator.api.async_telegram_leave_chat(chat_id=t, bot_id=bot)
-
 
     return {
         "handle_forward_message": handle_forward_message,
