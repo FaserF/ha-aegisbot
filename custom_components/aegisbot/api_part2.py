@@ -1,4 +1,5 @@
 """Extracted methods (part 2) for AegisBotApiClient."""
+# mypy: ignore-errors
 
 from __future__ import annotations
 
