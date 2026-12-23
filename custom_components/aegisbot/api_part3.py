@@ -4,11 +4,6 @@ from __future__ import annotations
 
 from typing import Any
 
-try:
-    from asyncio import timeout as asyncio_timeout
-except ImportError:
-    pass  # type: ignore[no-redef]
-
 
 class _AegisBotApiClientPart3Mixin:
     """Mixin part 3 for AegisBotApiClient."""

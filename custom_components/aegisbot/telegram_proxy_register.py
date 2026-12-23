@@ -11,6 +11,10 @@ from homeassistant.core import HomeAssistant
 from .const import (
     DOMAIN,
 )
+from .telegram_proxy_chat import build_chat_handlers
+from .telegram_proxy_extra import build_extra_handlers
+from .telegram_proxy_media import build_media_handlers
+from .telegram_proxy_polls import build_poll_handlers
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -22,11 +26,6 @@ CORE_PLATFORMS: list[Platform] = [
     Platform.SWITCH,
     Platform.BUTTON,
 ]
-
-from .telegram_proxy_chat import build_chat_handlers
-from .telegram_proxy_extra import build_extra_handlers
-from .telegram_proxy_media import build_media_handlers
-from .telegram_proxy_polls import build_poll_handlers
 
 
 def register_telegram_proxy_services(
@@ -85,9 +84,7 @@ def register_telegram_proxy_services(
     hass.services.async_register(DOMAIN, "send_voice", handle_send_voice)
     hass.services.async_register(DOMAIN, "send_audio", handle_send_audio)
     hass.services.async_register(DOMAIN, "send_sticker", handle_send_sticker)
-    hass.services.async_register(
-        DOMAIN, "send_chat_action", handle_send_chat_action
-    )
+    hass.services.async_register(DOMAIN, "send_chat_action", handle_send_chat_action)
     hass.services.async_register(DOMAIN, "send_video_note", handle_send_video_note)
     hass.services.async_register(DOMAIN, "send_dice", handle_send_dice)
     hass.services.async_register(DOMAIN, "send_location", handle_send_location)
@@ -97,9 +94,7 @@ def register_telegram_proxy_services(
     hass.services.async_register(DOMAIN, "stop_poll", handle_stop_poll)
     hass.services.async_register(DOMAIN, "edit_message", handle_edit_message)
     hass.services.async_register(DOMAIN, "edit_caption", handle_edit_caption)
-    hass.services.async_register(
-        DOMAIN, "edit_replymarkup", handle_edit_replymarkup
-    )
+    hass.services.async_register(DOMAIN, "edit_replymarkup", handle_edit_replymarkup)
     hass.services.async_register(
         DOMAIN, "edit_message_media", handle_edit_message_media
     )
@@ -122,12 +117,8 @@ def register_telegram_proxy_services(
     hass.services.async_register(
         DOMAIN, "create_forum_topic", handle_create_forum_topic
     )
-    hass.services.async_register(
-        DOMAIN, "edit_forum_topic", handle_edit_forum_topic
-    )
-    hass.services.async_register(
-        DOMAIN, "close_forum_topic", handle_close_forum_topic
-    )
+    hass.services.async_register(DOMAIN, "edit_forum_topic", handle_edit_forum_topic)
+    hass.services.async_register(DOMAIN, "close_forum_topic", handle_close_forum_topic)
     hass.services.async_register(
         DOMAIN, "reopen_forum_topic", handle_reopen_forum_topic
     )
@@ -143,4 +134,3 @@ def register_telegram_proxy_services(
         DOMAIN, "answer_callback_query", handle_answer_callback_query
     )
     hass.services.async_register(DOMAIN, "leave_chat", handle_leave_chat)
-
