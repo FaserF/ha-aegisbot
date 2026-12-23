@@ -12,6 +12,11 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
+try:
+    from homeassistant.helpers.update_coordinator import UpdateFailedUnreachable
+except ImportError:
+    UpdateFailedUnreachable = UpdateFailed  # type: ignore[misc,assignment]
+
 from .api import AegisBotApiClient, AegisBotApiClientError
 from .const import CONF_API_KEY, CONF_URL, DEFAULT_UPDATE_INTERVAL, DOMAIN, LOGGER
 
@@ -107,6 +112,11 @@ class AegisBotDataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 ),
             }
         except AegisBotApiClientError as error:
-            raise UpdateFailed(f"Error communicating with API: {error}") from error
+            msg = str(error)
+            if any(k in msg.lower() for k in ("timeout", "connect", "unreachable")):
+                raise UpdateFailedUnreachable(
+                    f"Error communicating with API: {msg}"
+                ) from error
+            raise UpdateFailed(f"Error communicating with API: {msg}") from error
         except Exception as error:
             raise UpdateFailed(f"Unexpected error: {error}") from error
