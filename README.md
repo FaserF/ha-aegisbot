@@ -44,7 +44,7 @@ Official AegisBot Homeassistant Integration (`v1.0.4-dev0`)
 - **Type:** `ha-integration`
 - **Repository:** `https://github.com/FaserF/ha-aegisbot`
 - **HA Domain:** `aegisbot` (`local_polling`)
-- **Detected CLI Flags:** 13 option(s)
+- **Detected CLI Flags:** 3 option(s)
 
 ## 📋 Prerequisites
 
@@ -66,6 +66,8 @@ Official AegisBot Homeassistant Integration (`v1.0.4-dev0`)
 | `allowed_chat_ids` | `config:user, config:discovery_confirm, options:init` | `string/auto` | Allowed Chat IDs (comma-separated, optional) |
 | `manual_setup` | `config:hassio_confirm` | `string/auto` | Configure manual/standalone URL instead |
 | `privacy_accepted` | `config:privacy` | `string/auto` | I understand and accept this data processing |
+| `sentinel_issues_opt_in` | `config:privacy` | `string/auto` | Optional: Share redacted error & diagnostic reports via HA Sentinel |
+| `sentinel_analytics_opt_in` | `config:privacy` | `string/auto` | Optional: Share anonymous usage counters via HA Sentinel |
 | `scan_interval` | `options:init` | `option` | Scan Interval (seconds) |
 | `enable_telegram_proxy` | `options:init` | `option` | Enable Telegram Bot & Notify Proxy Mode |
 | `auto_sync_commands` | `options:init` | `option` | Auto-sync commands from HA automations to Telegram |
