@@ -39,7 +39,7 @@ Official AegisBot Homeassistant Integration
 
 ## 🏗️ Architecture Overview
 
-Official AegisBot Homeassistant Integration (`v1.0.4-dev0`)
+Official AegisBot Homeassistant Integration (`v1.2.1-dev0`)
 
 - **Type:** `ha-integration`
 - **Repository:** `https://github.com/FaserF/ha-aegisbot`
