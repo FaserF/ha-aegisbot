@@ -29,15 +29,41 @@ DEFAULT_UPDATE_INTERVAL = 30
 EVENT_AEGISBOT_COMMAND = "aegisbot_command"
 EVENT_AEGISBOT_TEXT = "aegisbot_text"
 EVENT_AEGISBOT_CALLBACK = "aegisbot_callback"
+EVENT_AEGISBOT_TELEGRAM_COMMAND = "aegisbot_telegram_command"
+EVENT_AEGISBOT_TELEGRAM_CALLBACK = "aegisbot_telegram_callback"
+EVENT_HERMES_TELEGRAM_COMMAND_ALIAS = "hermes_telegram_command"
+EVENT_HERMES_TELEGRAM_CALLBACK_ALIAS = "hermes_telegram_callback"
 EVENT_AEGISBOT_POLL_ANSWER = "aegisbot_poll_answer"
 EVENT_AEGISBOT_POLL_UPDATE = "aegisbot_poll_update"
 EVENT_AEGISBOT_POLL_RESULT = "aegisbot_poll_result"
+
+HERMES_CONNECTOR_MODES: tuple[str, ...] = (
+    "bridge",
+    "bridge_learning",
+    "bridge_optimizer",
+    "full_intelligence",
+    "autonomous_triage",
+    "guardian",
+)
+
+HERMES_PERSONAS: tuple[str, ...] = (
+    "hermes",
+    "code",
+    "research",
+    "smarthome",
+    "teamwork",
+    "devops",
+)
 
 ALLOWED_WEBHOOK_EVENTS: frozenset[str] = frozenset(
     {
         EVENT_AEGISBOT_COMMAND,
         EVENT_AEGISBOT_TEXT,
         EVENT_AEGISBOT_CALLBACK,
+        EVENT_AEGISBOT_TELEGRAM_COMMAND,
+        EVENT_AEGISBOT_TELEGRAM_CALLBACK,
+        EVENT_HERMES_TELEGRAM_COMMAND_ALIAS,
+        EVENT_HERMES_TELEGRAM_CALLBACK_ALIAS,
         EVENT_AEGISBOT_POLL_ANSWER,
         EVENT_AEGISBOT_POLL_UPDATE,
         EVENT_AEGISBOT_POLL_RESULT,

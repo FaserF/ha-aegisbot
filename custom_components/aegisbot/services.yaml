@@ -1179,3 +1179,111 @@ whatsapp_action:
       required: false
       selector:
         object:
+
+smart_notify:
+  description: Send a Bot API 9.x smart notification via the AegisBot Hermes Connector (supports topics, triage tiers, tags, effects, and copy/action buttons).
+  fields:
+    message:
+      description: Notification message body.
+      required: true
+      selector:
+        text:
+    title:
+      description: Optional notification title.
+      required: false
+      selector:
+        text:
+    topic:
+      description: Canonical topic slug (infra, code, smarthome, comms, qa, finance, devices, commute, janitor, assistant).
+      required: false
+      selector:
+        text:
+    category:
+      description: Optional category tag for dedup and feedback.
+      required: false
+      selector:
+        text:
+    triage_tier:
+      description: Optional tier override (urgent, normal, digest).
+      required: false
+      selector:
+        text:
+    tag:
+      description: Optional live-card tag for in-place message replacement.
+      required: false
+      selector:
+        text:
+    replace_tag:
+      description: Optional explicit replace tag.
+      required: false
+      selector:
+        text:
+    chat_id:
+      description: Optional target Telegram chat ID.
+      required: false
+      selector:
+        number:
+    thread_id:
+      description: Optional explicit topic thread ID override.
+      required: false
+      selector:
+        number:
+    effect:
+      description: Optional Bot API 9.x message effect key (fire, party, thumbs_up).
+      required: false
+      selector:
+        text:
+    milestone:
+      description: Mark as milestone (triggers party effect & check reaction).
+      default: false
+      selector:
+        boolean:
+
+ci_webhook:
+  description: Create or update a per-repository CI self-healing live card in AegisBot.
+  fields:
+    owner:
+      description: Repository owner.
+      required: true
+      selector:
+        text:
+    repo:
+      description: Repository name.
+      required: true
+      selector:
+        text:
+    workflow:
+      description: Workflow name.
+      default: CI
+      selector:
+        text:
+    status:
+      description: Run status (failed, recovered, success).
+      default: failed
+      selector:
+        text:
+    branch:
+      description: Branch name.
+      default: main
+      selector:
+        text:
+    commit_sha:
+      description: Optional commit SHA.
+      required: false
+      selector:
+        text:
+    run_url:
+      description: Optional link to workflow run.
+      required: false
+      selector:
+        text:
+    summary:
+      description: Optional concise summary or error text.
+      required: false
+      selector:
+        text:
+    is_qa:
+      description: Route to qa topic instead of code topic.
+      default: false
+      selector:
+        boolean:

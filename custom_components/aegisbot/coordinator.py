@@ -108,6 +108,8 @@ class AegisBotDataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 intel,
                 maintenance,
                 whatsapp,
+                hermes_cfg,
+                hermes_analytics,
             ) = await asyncio.gather(
                 self.api.async_get_data(),
                 self.api.async_get_stats(),
@@ -116,6 +118,8 @@ class AegisBotDataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 self.api.async_get_security_intel(),
                 self.api.async_get_maintenance_status(),
                 self.api.async_get_whatsapp_status(),
+                self.api.async_get_hermes_connector_config(),
+                self.api.async_get_hermes_connector_analytics(),
                 return_exceptions=True,
             )
 
@@ -157,6 +161,12 @@ class AegisBotDataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     whatsapp.get("data", {})
                     if isinstance(whatsapp, dict) and "data" in whatsapp
                     else (whatsapp if isinstance(whatsapp, dict) else {})
+                ),
+                "hermes_connector": (
+                    hermes_cfg if isinstance(hermes_cfg, dict) else {}
+                ),
+                "hermes_analytics": (
+                    hermes_analytics if isinstance(hermes_analytics, dict) else {}
                 ),
             }
         except ConfigEntryAuthFailed:

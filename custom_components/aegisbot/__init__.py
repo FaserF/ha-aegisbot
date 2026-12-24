@@ -44,6 +44,7 @@ CORE_PLATFORMS: list[Platform] = [
     Platform.BINARY_SENSOR,
     Platform.SWITCH,
     Platform.BUTTON,
+    Platform.SELECT,
     Platform.UPDATE,
 ]
 
@@ -223,6 +224,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         if not isinstance(event_data, dict):
             event_data = {"value": event_data}
         hass.bus.async_fire(event_type, event_data)
+        if event_type == "aegisbot_telegram_command":
+            hass.bus.async_fire("hermes_telegram_command", event_data)
+        elif event_type == "aegisbot_telegram_callback":
+            hass.bus.async_fire("hermes_telegram_callback", event_data)
         return web.Response(status=200, text="OK")
 
     try:

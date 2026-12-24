@@ -202,6 +202,49 @@ GLOBAL_SENSORS: tuple[AegisBotSensorEntityDescription, ...] = (
         entity_registry_enabled_default=False,
         value_fn=lambda data: data.get("maintenance", {}).get("event_backlog", 0),
     ),
+    AegisBotSensorEntityDescription(
+        key="hermes_tokens_saved",
+        icon="mdi:lightning-bolt",
+        state_class=SensorStateClass.TOTAL,
+        value_fn=lambda data: (
+            data.get("hermes_analytics", {}).get("summary", {}).get("tokens_saved", 0)
+        ),
+        attributes_fn=lambda data: {
+            "savings_pct": data.get("hermes_analytics", {})
+            .get("summary", {})
+            .get("savings_pct", 0),
+            "total_turns": data.get("hermes_analytics", {})
+            .get("summary", {})
+            .get("total_turns", 0),
+        },
+    ),
+    AegisBotSensorEntityDescription(
+        key="hermes_active_mode",
+        icon="mdi:swap-horizontal-bold",
+        value_fn=lambda data: (
+            (data.get("hermes_connector", {}).get("configs") or [{}])[0].get(
+                "default_mode", "bridge_learning"
+            )
+            if (data.get("hermes_connector", {}).get("configs"))
+            else "bridge_learning"
+        ),
+    ),
+    AegisBotSensorEntityDescription(
+        key="poller_lease_holder",
+        icon="mdi:server-network",
+        value_fn=lambda data: (
+            (data.get("hermes_connector", {}).get("leases") or [{}])[0].get(
+                "holder_role",
+                data.get("hermes_connector", {}).get("node_role", "primary"),
+            )
+            if (data.get("hermes_connector", {}).get("leases"))
+            else data.get("hermes_connector", {}).get("node_role", "primary")
+        ),
+        attributes_fn=lambda data: {
+            "node_id": data.get("hermes_connector", {}).get("node_id"),
+            "leases": data.get("hermes_connector", {}).get("leases", []),
+        },
+    ),
 )
 
 GROUP_SENSORS: tuple[AegisBotSensorEntityDescription, ...] = (

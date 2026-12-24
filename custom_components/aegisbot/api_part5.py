@@ -55,3 +55,48 @@ class _AegisBotApiClientPart5Mixin:
             url=f"{self._url}/api/v1/locks/{group_id}/toggle",
             data={"lock_type": lock_type, "is_locked": is_locked},
         )
+
+    async def async_get_hermes_connector_config(self) -> dict[str, Any]:
+        """Get Hermes Connector configuration and active leader leases."""
+        return await self._api_wrapper(
+            method="get", url=f"{self._url}/api/v1/hermes-connector/config"
+        )
+
+    async def async_get_hermes_connector_analytics(
+        self, hours: int = 24
+    ) -> dict[str, Any]:
+        """Get Hermes Connector token-savings analytics."""
+        return await self._api_wrapper(
+            method="get",
+            url=f"{self._url}/api/v1/hermes-connector/analytics?hours={hours}",
+        )
+
+    async def async_update_hermes_connector_config(
+        self, payload: dict[str, Any]
+    ) -> dict[str, Any]:
+        """Update Hermes Connector mode, persona, or flags."""
+        return await self._api_wrapper(
+            method="put",
+            url=f"{self._url}/api/v1/hermes-connector/config",
+            data=payload,
+        )
+
+    async def async_hermes_smart_notify(
+        self, payload: dict[str, Any]
+    ) -> dict[str, Any]:
+        """Send a Bot API 9.x smart notification via AegisBot Hermes Connector."""
+        return await self._api_wrapper(
+            method="post",
+            url=f"{self._url}/api/v1/hermes-connector/notify",
+            data=payload,
+        )
+
+    async def async_hermes_ci_webhook(
+        self, payload: dict[str, Any]
+    ) -> dict[str, Any]:
+        """Send or update a CI self-healing live card via AegisBot."""
+        return await self._api_wrapper(
+            method="post",
+            url=f"{self._url}/api/v1/hermes-connector/ci-webhook",
+            data=payload,
+        )

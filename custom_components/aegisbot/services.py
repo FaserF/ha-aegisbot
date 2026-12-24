@@ -4,7 +4,12 @@ from __future__ import annotations
 
 from typing import Any
 
-from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.core import (
+    HomeAssistant,
+    ServiceCall,
+    ServiceResponse,
+    SupportsResponse,
+)
 
 from .const import DOMAIN
 from .coordinator import AegisBotDataCoordinator
@@ -24,6 +29,8 @@ ADMIN_SERVICE_NAMES: tuple[str, ...] = (
     "maintenance_live_test",
     "mark_notifications_read",
     "whatsapp_action",
+    "smart_notify",
+    "ci_webhook",
 )
 
 
@@ -116,6 +123,14 @@ def register_admin_services(
         await coordinator.api.async_sync_filters()
         await coordinator.async_request_refresh()
 
+    async def handle_smart_notify(call: ServiceCall) -> ServiceResponse:
+        res = await coordinator.api.async_hermes_smart_notify(dict(call.data))
+        return {"success": True, **(res if isinstance(res, dict) else {})}
+
+    async def handle_ci_webhook(call: ServiceCall) -> ServiceResponse:
+        res = await coordinator.api.async_hermes_ci_webhook(dict(call.data))
+        return {"success": True, **(res if isinstance(res, dict) else {})}
+
     handlers: dict[str, Any] = {
         "ban_user": handle_ban_user,
         "unban_user": handle_unban_user,
@@ -131,9 +146,19 @@ def register_admin_services(
         "maintenance_live_test": handle_maintenance_live_test,
         "mark_notifications_read": handle_mark_notifications_read,
         "whatsapp_action": handle_whatsapp_action,
+        "smart_notify": handle_smart_notify,
+        "ci_webhook": handle_ci_webhook,
     }
     for name, handler in handlers.items():
-        hass.services.async_register(DOMAIN, name, handler)
+        if name in ("smart_notify", "ci_webhook"):
+            hass.services.async_register(
+                DOMAIN,
+                name,
+                handler,
+                supports_response=SupportsResponse.OPTIONAL,
+            )
+        else:
+            hass.services.async_register(DOMAIN, name, handler)
 
 
 def async_remove_all_services(hass: HomeAssistant) -> None:
