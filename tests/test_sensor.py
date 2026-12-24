@@ -71,8 +71,8 @@ async def test_sensors(hass, mock_api):
         assert state.state == "3"
         assert state.attributes.get("threat_level") == "low"
 
-        # Check group sensors
-        state = hass.states.get("sensor.group_test_group_health_score")
+        # Check group sensors (child device entity IDs include parent prefix)
+        state = hass.states.get("sensor.aegisbot_system_group_test_group_health_score")
         assert state
         assert state.state == "90"
         assert state.attributes.get("platform") == "telegram"

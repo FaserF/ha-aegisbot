@@ -7,12 +7,15 @@ from typing import Any
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
-from .coordinator import AegisBotDataCoordinator
+from .coordinator import (
+    AegisBotDataCoordinator,
+    build_group_device_info,
+    get_system_device_id,
+)
 
 LOCK_TYPES = [
     "media",
@@ -49,6 +52,7 @@ class AegisBotGroupLockSwitch(CoordinatorEntity[AegisBotDataCoordinator], Switch
         entry: ConfigEntry,
         group_id: int,
         lock_type: str,
+        parent_device_id: str | None = None,
     ) -> None:
         """Initialize the group lock switch."""
         super().__init__(coordinator)
@@ -60,10 +64,8 @@ class AegisBotGroupLockSwitch(CoordinatorEntity[AegisBotDataCoordinator], Switch
         group_data = (coordinator.data or {}).get("groups", {}).get(group_id, {})
         group_title = group_data.get("title", f"Group {group_id}")
 
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, f"{entry.entry_id}_group_{group_id}")},
-            name=f"Group: {group_title}",
-            via_device=(DOMAIN, entry.entry_id),  # type: ignore[typeddict-unknown-key]
+        self._attr_device_info = build_group_device_info(
+            entry, group_id, group_title, parent_device_id
         )
 
         # Disable niche locks by default to keep HA UI clean
@@ -108,6 +110,7 @@ async def async_setup_entry(
     """Set up AegisBot switches from a config entry."""
     coordinator: AegisBotDataCoordinator = hass.data[DOMAIN][entry.entry_id]
 
+    parent_device_id = get_system_device_id(hass, entry)
     known_groups: set[int] = set()
 
     @callback
@@ -120,7 +123,9 @@ async def async_setup_entry(
             if group_id not in known_groups:
                 for lock_type in LOCK_TYPES:
                     new_entities.append(
-                        AegisBotGroupLockSwitch(coordinator, entry, group_id, lock_type)
+                        AegisBotGroupLockSwitch(
+                            coordinator, entry, group_id, lock_type, parent_device_id
+                        )
                     )
                 known_groups.add(group_id)
         if new_entities:

@@ -22,7 +22,11 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
-from .coordinator import AegisBotDataCoordinator
+from .coordinator import (
+    AegisBotDataCoordinator,
+    build_group_device_info,
+    get_system_device_id,
+)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -88,6 +92,7 @@ class AegisBotGroupBinarySensorEntity(
         entry: ConfigEntry,
         group_id: int,
         description: AegisBotBinarySensorEntityDescription,
+        parent_device_id: str | None = None,
     ) -> None:
         """Initialize the group binary sensor."""
         super().__init__(coordinator)
@@ -99,10 +104,8 @@ class AegisBotGroupBinarySensorEntity(
         group_data = (coordinator.data or {}).get("groups", {}).get(group_id, {})
         group_title = group_data.get("title", f"Group {group_id}")
 
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, f"{entry.entry_id}_group_{group_id}")},
-            name=f"Group: {group_title}",
-            via_device=(DOMAIN, entry.entry_id),  # type: ignore[typeddict-unknown-key]
+        self._attr_device_info = build_group_device_info(
+            entry, group_id, group_title, parent_device_id
         )
 
     @property
@@ -209,6 +212,7 @@ async def async_setup_entry(
     async_add_entities(entities)
 
     # Dynamic Group Binary Sensors
+    parent_device_id = get_system_device_id(hass, entry)
     known_groups: set[int] = set()
 
     @callback
@@ -222,7 +226,7 @@ async def async_setup_entry(
                 for description in GROUP_BINARY_SENSORS:
                     new_entities.append(
                         AegisBotGroupBinarySensorEntity(
-                            coordinator, entry, group_id, description
+                            coordinator, entry, group_id, description, parent_device_id
                         )
                     )
                 known_groups.add(group_id)

@@ -48,6 +48,27 @@ def get_system_device_id(hass: HomeAssistant, entry: ConfigEntry) -> str:
     return device.id
 
 
+def build_group_device_info(
+    entry: ConfigEntry,
+    group_id: int,
+    group_title: str,
+    parent_device_id: str | None = None,
+) -> dr.ChildDeviceInfo | dr.DeviceInfo:
+    """Build ChildDeviceInfo (or DeviceInfo fallback) for a group device."""
+    identifiers = {(DOMAIN, f"{entry.entry_id}_group_{group_id}")}
+    name = f"Group: {group_title}"
+    if parent_device_id is not None and hasattr(dr, "ChildDeviceInfo"):
+        return dr.ChildDeviceInfo(
+            identifiers=identifiers,
+            name=name,
+            parent_device_id=parent_device_id,
+        )
+    return dr.DeviceInfo(
+        identifiers=identifiers,
+        name=name,
+    )
+
+
 class AegisBotDataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     """Class to manage fetching AegisBot data."""
 
