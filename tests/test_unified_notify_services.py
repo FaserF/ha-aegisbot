@@ -122,8 +122,8 @@ async def test_unified_notify_services(hass) -> None:
     coordinator.api.async_hermes_send_checklist.assert_awaited_once()
 
 
-def test_manifest_pins_faserf_ha_templates_v9_2_0() -> None:
-    """Ensure manifest.json pins faserf-ha-templates to v9.2.0."""
+def test_manifest_pins_faserf_ha_templates_v9_2_1() -> None:
+    """Ensure manifest.json pins faserf-ha-templates to v9.2.1."""
     manifest_path = (
         Path(__file__).resolve().parents[1]
         / "custom_components"
@@ -133,6 +133,6 @@ def test_manifest_pins_faserf_ha_templates_v9_2_0() -> None:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     expected = (
         "faserf-ha-templates@https://github.com/FaserF/repo-template/"
-        "releases/download/v9.2.0/faserf_ha_templates-9.2.0-py3-none-any.whl"
+        "releases/download/v9.2.1/faserf_ha_templates-9.2.1-py3-none-any.whl"
     )
     assert expected in manifest["requirements"]
