@@ -28,9 +28,9 @@ Official AegisBot Homeassistant Integration
 <!-- readme:header-end -->
 
 <!-- readme:docs-start -->
-## 📖 Website, Live Demo & Documentation
+## 📖 Documentation & Guides
 
-> Explore the website & interactive documentation at **[https://faserf.github.io/ha-aegisbot/](https://faserf.github.io/ha-aegisbot/)** — featuring full-text search, dark/light mode, configuration guides, and FAQ.
+> Browse the interactive documentation UI at **[https://faserf.github.io/ha-aegisbot/](https://faserf.github.io/ha-aegisbot/)** — featuring full-text search, dark/light mode, configuration guides, and FAQ.
 
 [🛡️ Security](https://faserf.github.io/ha-aegisbot/security/)
 <!-- readme:docs-end -->
@@ -75,7 +75,7 @@ Official AegisBot Homeassistant Integration (`v1.2.1-dev0`)
 
 ## 🔌 Services & Endpoints
 
-**Home Assistant Services:** `aegisbot.adjust_reputation`, `aegisbot.answer_callback_query`, `aegisbot.apply_preset`, `aegisbot.ban_user`, `aegisbot.broadcast`, `aegisbot.close_forum_topic`, `aegisbot.copy_message`, `aegisbot.create_forum_topic`, `aegisbot.delete_forum_topic`, `aegisbot.delete_message`, `aegisbot.edit_caption`, `aegisbot.edit_forum_topic`, `aegisbot.edit_live_location`, `aegisbot.edit_message`, `aegisbot.edit_message_media`, `aegisbot.edit_replymarkup`, `aegisbot.forward_message`, `aegisbot.leave_chat`, `aegisbot.maintenance_cleanup`, `aegisbot.maintenance_live_test`, `aegisbot.maintenance_purge`, `aegisbot.maintenance_vacuum`, `aegisbot.mark_notifications_read`, `aegisbot.mute_user`, `aegisbot.pin_message`, `aegisbot.reopen_forum_topic`, `aegisbot.send_animation`, `aegisbot.send_audio`, `aegisbot.send_chat_action`, `aegisbot.send_contact`, `aegisbot.send_dice`, `aegisbot.send_document`, `aegisbot.send_location`, `aegisbot.send_message`, `aegisbot.send_photo`, `aegisbot.send_poll`, `aegisbot.send_sticker`, `aegisbot.send_venue`, `aegisbot.send_video`, `aegisbot.send_video_note`, `aegisbot.send_voice`, `aegisbot.set_chat_description`, `aegisbot.set_chat_title`, `aegisbot.set_message_reaction`, `aegisbot.stop_live_location`, `aegisbot.stop_poll`, `aegisbot.sync_filters`, `aegisbot.unban_user`, `aegisbot.unpin_all_messages`, `aegisbot.unpin_message`, `aegisbot.warn_user`, `aegisbot.whatsapp_action`
+**Home Assistant Services:** `aegisbot.adjust_reputation`, `aegisbot.answer_callback_query`, `aegisbot.apply_preset`, `aegisbot.ban_user`, `aegisbot.broadcast`, `aegisbot.ci_webhook`, `aegisbot.close_forum_topic`, `aegisbot.copy_message`, `aegisbot.create_forum_topic`, `aegisbot.delete_forum_topic`, `aegisbot.delete_message`, `aegisbot.edit_caption`, `aegisbot.edit_forum_topic`, `aegisbot.edit_live_location`, `aegisbot.edit_message`, `aegisbot.edit_message_media`, `aegisbot.edit_replymarkup`, `aegisbot.forward_message`, `aegisbot.leave_chat`, `aegisbot.maintenance_cleanup`, `aegisbot.maintenance_live_test`, `aegisbot.maintenance_purge`, `aegisbot.maintenance_vacuum`, `aegisbot.mark_notifications_read`, `aegisbot.mute_user`, `aegisbot.pin_message`, `aegisbot.reopen_forum_topic`, `aegisbot.send_animation`, `aegisbot.send_audio`, `aegisbot.send_chat_action`, `aegisbot.send_checklist`, `aegisbot.send_contact`, `aegisbot.send_dice`, `aegisbot.send_document`, `aegisbot.send_location`, `aegisbot.send_message`, `aegisbot.send_photo`, `aegisbot.send_poll`, `aegisbot.send_sticker`, `aegisbot.send_venue`, `aegisbot.send_video`, `aegisbot.send_video_note`, `aegisbot.send_voice`, `aegisbot.set_chat_description`, `aegisbot.set_chat_title`, `aegisbot.set_message_reaction`, `aegisbot.smart_notify`, `aegisbot.stop_live_location`, `aegisbot.stop_poll`, `aegisbot.sync_filters`, `aegisbot.unban_user`, `aegisbot.unpin_all_messages`, `aegisbot.unpin_message`, `aegisbot.upsert_live_card`, `aegisbot.warn_user`, `aegisbot.whatsapp_action`
 
 ## 🔗 Automatic FaserF Ecosystem Connectors
 
