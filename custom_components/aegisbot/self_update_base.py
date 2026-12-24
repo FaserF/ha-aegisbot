@@ -178,7 +178,7 @@ class FaserFIntegrationSelfUpdateEntity(UpdateEntity):
         self._attr_unique_id = f"{self._domain}_self_update"
         self._attr_name = f"{self._manifest.get('name') or self._domain} Update"
         cache_path = hass.config.path(".faserf_update", f"{self._domain}-cache.json")
-        self._cache = GitHubReleaseCache(cache_path)
+        self._cache = GitHubReleaseCache(cache_path, lazy=True)
         self._unsub_interval: Any = None
         self._unsub_start: Any = None
 
@@ -312,9 +312,10 @@ async def async_setup_self_update(
 ) -> bool:
     """Add the native self-update entity at most once per integration domain."""
     if hasattr(hass, "async_add_executor_job"):
-        manifest = await hass.async_add_executor_job(
-            load_component_manifest, component_dir
-        )
+        import inspect
+
+        maybe = hass.async_add_executor_job(load_component_manifest, component_dir)
+        manifest = await maybe if inspect.isawaitable(maybe) else maybe
     else:
         manifest = load_component_manifest(component_dir)
     domain = str(manifest.get("domain") or getattr(entry, "domain", "integration"))
