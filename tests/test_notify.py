@@ -214,3 +214,42 @@ async def test_notify_send_all_media_variants(mock_coordinator):
         message="", data={"contact": {"phone_number": "+12345", "first_name": "Alice"}}
     )
     mock_coordinator.api.async_telegram_send_contact.assert_called_once()
+
+
+async def test_notify_bot_api9_expandable_copy_feedback_and_replace_tag(
+    mock_coordinator,
+):
+    mock_coordinator.api.async_telegram_send_message = AsyncMock(
+        return_value={"message_id": 777}
+    )
+    mock_coordinator.api.async_telegram_edit_message_text = AsyncMock()
+    service = AegisBotNotificationService(mock_coordinator, default_chat_ids=[-100123])
+
+    await service.async_send_message(
+        message="Raid erkannt",
+        title="Schutz",
+        data={
+            "tag": "raid:100123",
+            "thread_id": 55,
+            "expandable_details": "3 Accounts geblockt",
+            "copy_buttons": [{"label": "ID kopieren", "text": "123456"}],
+            "feedback": True,
+        },
+    )
+    first_kwargs = mock_coordinator.api.async_telegram_send_message.call_args.kwargs
+    assert "<blockquote expandable>" in first_kwargs["text"]
+    assert first_kwargs["message_thread_id"] == 55
+    assert (
+        first_kwargs["reply_markup"]["inline_keyboard"][0][0]["copy_text"]["text"]
+        == "123456"
+    )
+    assert len(first_kwargs["reply_markup"]["inline_keyboard"][1]) == 3
+
+    await service.async_send_message(
+        message="Raid aktualisiert",
+        title="Schutz",
+        data={"replace_tag": "raid:100123"},
+    )
+    mock_coordinator.api.async_telegram_edit_message_text.assert_called_once()
+    edit_kwargs = mock_coordinator.api.async_telegram_edit_message_text.call_args.kwargs
+    assert edit_kwargs["message_id"] == 777

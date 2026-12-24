@@ -95,9 +95,7 @@ def _ensure_webhook_credentials(
         webhook_secret = secrets.token_urlsafe(32)
         updates[CONF_WEBHOOK_SECRET] = webhook_secret
     if updates:
-        hass.config_entries.async_update_entry(
-            entry, data={**entry.data, **updates}
-        )
+        hass.config_entries.async_update_entry(entry, data={**entry.data, **updates})
     return str(webhook_id), str(webhook_secret)
 
 
@@ -134,7 +132,11 @@ def _discover_automation_commands(
             if not cmd:
                 continue
             clean_cmd = str(cmd).lstrip("/").split("@")[0].strip().lower()
-            if clean_cmd and clean_cmd not in ignored_set and clean_cmd not in discovered:
+            if (
+                clean_cmd
+                and clean_cmd not in ignored_set
+                and clean_cmd not in discovered
+            ):
                 discovered[clean_cmd] = alias or f"Command /{clean_cmd}"
 
     for auto_conf in raw_configs:
@@ -211,11 +213,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             return web.Response(status=400, text="Invalid payload")
 
         event_type = payload.get("event_type") or EVENT_AEGISBOT_TEXT
-        if (
-            not isinstance(event_type, str)
-            or event_type not in ALLOWED_WEBHOOK_EVENTS
-        ):
-            _LOGGER.warning("Rejected disallowed AegisBot webhook event: %s", event_type)
+        if not isinstance(event_type, str) or event_type not in ALLOWED_WEBHOOK_EVENTS:
+            _LOGGER.warning(
+                "Rejected disallowed AegisBot webhook event: %s", event_type
+            )
             return web.Response(status=403, text="Event type not allowed")
 
         event_data = payload.get("event_data") or payload.get("data") or payload

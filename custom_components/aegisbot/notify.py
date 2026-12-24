@@ -69,7 +69,7 @@ async def async_setup_entry(
     )
 
     class _AegisBotNotifyEntity(NotifyEntity):
-        """Entity exposing AegisBot notifications."""
+        """HA 2026.12+ NotifyEntity exposing AegisBot Bot API 9.x notifications."""
 
         _attr_has_entity_name = True
         _attr_name = "Notifications"
@@ -81,12 +81,102 @@ async def async_setup_entry(
         )
 
         async def async_send_message(
-            self, message: str, title: str | None = None
+            self,
+            message: str,
+            title: str | None = None,
+            **kwargs: Any,
         ) -> None:
-            """Send a notification message through AegisBot."""
-            await service.async_send_message(message=message, title=title)
+            """Send a Bot API 9.x notification message through AegisBot."""
+            data: dict[str, Any] = dict(kwargs.get(ATTR_DATA) or {})
+            for key in (
+                "tag",
+                "replace_tag",
+                "expandable_details",
+                "thread_id",
+                "group_id",
+                "message_thread_id",
+                "copy_buttons",
+                "feedback",
+                "effect",
+                "parse_mode",
+            ):
+                if key in kwargs and kwargs[key] is not None:
+                    data.setdefault(key, kwargs[key])
+            target = kwargs.get(ATTR_TARGET)
+            if target is None and data.get("group_id") is not None:
+                target = [data["group_id"]]
+            await service.async_send_message(
+                message=message,
+                title=title,
+                target=target,
+                data=data,
+            )
 
     async_add_entities([_AegisBotNotifyEntity()])
+
+
+def _format_bot_api9_text(
+    message: str,
+    title: str | None,
+    data: dict[str, Any],
+) -> str:
+    """Format HTML notification body with optional Bot API 9.x expandable block."""
+    import html as _html
+
+    base = f"<b>{title}</b>\n{message}" if title else message
+    expandable = data.get("expandable_details")
+    if expandable:
+        summary = _html.escape(str(data.get("expandable_title") or "Details anzeigen"))
+        details = _html.escape(str(expandable).strip())
+        base = (
+            f"{base}\n\n<blockquote expandable><b>{summary}</b>\n{details}</blockquote>"
+        )
+    return base
+
+
+def _build_bot_api9_markup(
+    data: dict[str, Any],
+    inline_keyboard: Any,
+    reply_markup: Any,
+) -> tuple[Any, Any]:
+    """Attach Bot API 9.x copy_text or default feedback buttons when requested."""
+    if reply_markup is not None:
+        return inline_keyboard, reply_markup
+    copy_buttons = data.get("copy_buttons") or []
+    feedback = bool(data.get("feedback", False))
+    if not copy_buttons and not feedback:
+        return inline_keyboard, reply_markup
+
+    rows: list[list[dict[str, Any]]] = []
+    if isinstance(inline_keyboard, list):
+        for row in inline_keyboard:
+            if isinstance(row, list):
+                rows.append([btn for btn in row if isinstance(btn, dict)])
+    if copy_buttons:
+        copy_row: list[dict[str, Any]] = []
+        for item in copy_buttons:
+            if isinstance(item, dict) and item.get("text"):
+                copy_row.append(
+                    {
+                        "text": str(item.get("label") or "📋 Kopieren"),
+                        "copy_text": {"text": str(item["text"])[:256]},
+                    }
+                )
+        if copy_row:
+            rows.append(copy_row)
+    if feedback:
+        tag_ref = str(data.get("tag") or "alert")[:24]
+        rows.append(
+            [
+                {"text": "👍 Hilfreich", "callback_data": f"fb:{tag_ref}:useful"[:64]},
+                {
+                    "text": "⏰ 2h Snooze",
+                    "callback_data": f"fb:{tag_ref}:snooze_2h"[:64],
+                },
+                {"text": "🔇 Weniger", "callback_data": f"fb:{tag_ref}:less"[:64]},
+            ]
+        )
+    return None, {"inline_keyboard": rows}
 
 
 class AegisBotNotificationService(BaseNotificationService):
@@ -103,6 +193,7 @@ class AegisBotNotificationService(BaseNotificationService):
         self.api = coordinator.api
         self.default_chat_ids = default_chat_ids or []
         self.default_bot_id = default_bot_id
+        self._tag_message_ids: dict[tuple[str, str], int] = {}
 
     async def async_send_message(
         self,
@@ -120,20 +211,26 @@ class AegisBotNotificationService(BaseNotificationService):
 
         title = kwargs.get(ATTR_TITLE)
         data = kwargs.get(ATTR_DATA) or {}
+        if not kwargs.get(ATTR_TARGET) and data.get("group_id") is not None:
+            targets = [data["group_id"]]
 
         # Bot routing (specific bot selection or default bot fallback)
         target_bot = data.get("bot") or data.get("bot_id") or self.default_bot_id
 
-        # Merge title and message if title present
-        full_text = f"<b>{title}</b>\n{message}" if title else message
+        # Merge title, message, and optional Bot API 9.x expandable details
+        full_text = _format_bot_api9_text(message, title, data)
 
         parse_mode = data.get("parse_mode", "HTML")
         inline_keyboard = data.get("inline_keyboard")
         keyboard = data.get("keyboard")
         reply_markup = data.get("reply_markup")
+        inline_keyboard, reply_markup = _build_bot_api9_markup(
+            data, inline_keyboard, reply_markup
+        )
         disable_notification = data.get("disable_notification", False)
         reply_to_message_id = data.get("reply_to_message_id")
-        message_thread_id = data.get("message_thread_id")
+        message_thread_id = data.get("message_thread_id") or data.get("thread_id")
+        tag = str(data.get("replace_tag") or data.get("tag") or "").strip() or None
 
         for target in targets:
             try:
@@ -357,20 +454,45 @@ class AegisBotNotificationService(BaseNotificationService):
                         message_thread_id=message_thread_id,
                         bot_id=target_bot,
                     )
-                # 14. Standard Text Message
+                # 14. Standard Text Message (with optional tag/replace_tag tracking)
                 else:
-                    await self.api.async_telegram_send_message(
-                        chat_id=target,
-                        text=full_text,
-                        parse_mode=parse_mode,
-                        reply_markup=reply_markup,
-                        inline_keyboard=inline_keyboard,
-                        keyboard=keyboard,
-                        disable_notification=disable_notification,
-                        reply_to_message_id=reply_to_message_id,
-                        message_thread_id=message_thread_id,
-                        bot_id=target_bot,
+                    cache_key = (str(target), tag) if tag else None
+                    existing_msg_id = (
+                        self._tag_message_ids.get(cache_key) if cache_key else None
                     )
+                    edit_fn = getattr(
+                        self.api, "async_telegram_edit_message_text", None
+                    )
+                    if existing_msg_id and callable(edit_fn):
+                        await edit_fn(
+                            chat_id=target,
+                            message_id=existing_msg_id,
+                            text=full_text,
+                            parse_mode=parse_mode,
+                            reply_markup=reply_markup,
+                            bot_id=target_bot,
+                        )
+                    else:
+                        result = await self.api.async_telegram_send_message(
+                            chat_id=target,
+                            text=full_text,
+                            parse_mode=parse_mode,
+                            reply_markup=reply_markup,
+                            inline_keyboard=inline_keyboard,
+                            keyboard=keyboard,
+                            disable_notification=disable_notification,
+                            reply_to_message_id=reply_to_message_id,
+                            message_thread_id=message_thread_id,
+                            bot_id=target_bot,
+                        )
+                        if cache_key and isinstance(result, dict):
+                            msg_id = result.get("message_id") or (
+                                result.get("result", {}).get("message_id")
+                                if isinstance(result.get("result"), dict)
+                                else None
+                            )
+                            if isinstance(msg_id, int):
+                                self._tag_message_ids[cache_key] = msg_id
             except Exception as err:
                 _LOGGER.error(
                     "Failed to deliver AegisBot notification to %s: %s", target, err

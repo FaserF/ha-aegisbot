@@ -37,3 +37,11 @@ async def test_diagnostics_redacts_secrets(hass) -> None:
     assert data[CONF_WEBHOOK_SECRET] == "**REDACTED**"
     assert data["url"] == "http://example.com"
     assert result["coordinator_data"] == {"health": {"status": "healthy"}}
+
+
+def test_diagnostics_defines_issue_keys_to_redact() -> None:
+    """Verify HA 2026.12+ ISSUE_KEYS_TO_REDACT includes sensitive fields."""
+    from custom_components.aegisbot.diagnostics import ISSUE_KEYS_TO_REDACT
+
+    for key in ("host", "ip", "token", "api_key", "webhook_secret", "username"):
+        assert key in ISSUE_KEYS_TO_REDACT

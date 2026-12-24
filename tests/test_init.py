@@ -70,9 +70,7 @@ async def test_multi_entry_unload_keeps_services(hass, mock_api):
         assert await hass.config_entries.async_setup(entry2.entry_id)
         await hass.async_block_till_done()
 
-        assert (
-            hass.data[DOMAIN][entry2.entry_id].update_interval.total_seconds() == 60
-        )
+        assert hass.data[DOMAIN][entry2.entry_id].update_interval.total_seconds() == 60
 
         assert await hass.config_entries.async_unload(entry1.entry_id)
         await hass.async_block_till_done()

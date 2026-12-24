@@ -103,7 +103,9 @@ class AegisBotDataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     f"Authentication failed: {health}"
                 ) from health
             if isinstance(health, BaseException):
-                raise UpdateFailed(f"Error communicating with API: {health}") from health
+                raise UpdateFailed(
+                    f"Error communicating with API: {health}"
+                ) from health
 
             lock_map: dict[Any, Any] = {}
             if isinstance(locks, list):
