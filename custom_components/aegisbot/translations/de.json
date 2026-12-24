@@ -89,6 +89,15 @@
           "default_bot_id": "Standard Bot-ID oder -Benutzername (optional)",
           "ignored_commands": "Ignorierte Befehle (Komma-getrennt, werden nicht im Telegram-Menü registriert)",
           "allowed_chat_ids": "Erlaubte Telegram Chat-IDs (Komma-getrennt)"
+        },
+        "sections": {
+          "github_api": {
+            "name": "GitHub API (Optional)",
+            "description": "Optionaler GitHub-API-Token für höhere Limits (5.000 Anfr./h). Wenn HA Sentinel installiert und mit GitHub verbunden ist, wird es automatisch genutzt.",
+            "data": {
+              "github_token": "GitHub Personal Access Token (optionales Override)"
+            }
+          }
         }
       }
     }

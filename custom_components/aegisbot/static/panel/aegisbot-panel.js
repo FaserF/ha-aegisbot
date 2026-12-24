@@ -558,7 +558,7 @@ function N(e) {
 var nr = (e, t, n) => (n.configurable = !0, n.enumerable = !0, Reflect.decorate && typeof t != "object" && Object.defineProperty(e, t, n), n), P = {
 	name: "AegisBot",
 	domain: "aegisbot",
-	version: "1.0.4-dev0",
+	version: "1.2.1-dev0",
 	githubRepo: "",
 	documentation: "https://faserf.github.io/ha-aegisbot/",
 	issueTracker: "https://github.com/FaserF/ha-aegisbot/issues",
@@ -577,14 +577,14 @@ var nr = (e, t, n) => (n.configurable = !0, n.enumerable = !0, Reflect.decorate 
 			html: "<p>| | | | |</p>\n<p>| :--- | :--- | :--- | :--- |</p>\n<p>| <a href=\"https://faserf.github.io/ha-aegisbot/\" target=\"_blank\" rel=\"noopener noreferrer\">📖 Docs</a> | [✨ Features](#-features) | [📦 Installation](#-installation) | <a href=\"https://github.com/FaserF/ha-aegisbot/issues\" target=\"_blank\" rel=\"noopener noreferrer\">🐛 Issues</a> |</p>\n<p>| <a href=\"https://fabiseitz.de/ha\" target=\"_blank\" rel=\"noopener noreferrer\">🏠 All HA Projects</a> | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license) |</p>"
 		},
 		{
-			id: "documentation-guides",
-			title: "📖 Documentation & Guides",
-			html: "<p>&gt; Browse the interactive documentation UI at <strong><a href=\"https://faserf.github.io/ha-aegisbot/\" target=\"_blank\" rel=\"noopener noreferrer\">https://faserf.github.io/ha-aegisbot/</a></strong> — featuring full-text search, dark/light mode, configuration guides, and FAQ.</p>\n<p><a href=\"https://faserf.github.io/ha-aegisbot/security/\" target=\"_blank\" rel=\"noopener noreferrer\">🛡️ Security</a></p>"
+			id: "website-live-demo-documentation",
+			title: "📖 Website, Live Demo & Documentation",
+			html: "<p>&gt; Explore the website &amp; interactive documentation at <strong><a href=\"https://faserf.github.io/ha-aegisbot/\" target=\"_blank\" rel=\"noopener noreferrer\">https://faserf.github.io/ha-aegisbot/</a></strong> — featuring full-text search, dark/light mode, configuration guides, and FAQ.</p>\n<p><a href=\"https://faserf.github.io/ha-aegisbot/security/\" target=\"_blank\" rel=\"noopener noreferrer\">🛡️ Security</a></p>"
 		},
 		{
 			id: "architecture-overview",
 			title: "🏗️ Architecture Overview",
-			html: "<p>Official AegisBot Homeassistant Integration (<code>v1.0.4-dev0</code>)</p>\n<ul>\n<li><strong>Type:</strong> <code>ha-integration</code></li>\n<li><strong>Repository:</strong> <code>https://github.com/FaserF/ha-aegisbot</code></li>\n<li><strong>HA Domain:</strong> <code>aegisbot</code> (<code>local_polling</code>)</li>\n</ul>"
+			html: "<p>Official AegisBot Homeassistant Integration (<code>v1.2.1-dev0</code>)</p>\n<ul>\n<li><strong>Type:</strong> <code>ha-integration</code></li>\n<li><strong>Repository:</strong> <code>https://github.com/FaserF/ha-aegisbot</code></li>\n<li><strong>HA Domain:</strong> <code>aegisbot</code> (<code>local_polling</code>)</li>\n</ul>"
 		},
 		{
 			id: "prerequisites",
