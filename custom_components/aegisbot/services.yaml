@@ -1208,6 +1208,22 @@ smart_notify:
       required: false
       selector:
         text:
+    attention_tier:
+      description: Attention-First routing tier (urgent, high, normal, silent, live_card).
+      required: false
+      selector:
+        select:
+          options:
+            - urgent
+            - high
+            - normal
+            - silent
+            - live_card
+    card_key:
+      description: Stable Live-Card key for in-place upsert.
+      required: false
+      selector:
+        text:
     tag:
       description: Optional live-card tag for in-place message replacement.
       required: false
@@ -1218,6 +1234,32 @@ smart_notify:
       required: false
       selector:
         text:
+    disable_notification:
+      description: Override Smart Silent notification flag.
+      required: false
+      selector:
+        boolean:
+    expandable_details:
+      description: Optional details wrapped in Bot API 9.x <blockquote expandable>.
+      required: false
+      selector:
+        text:
+          multiline: true
+    expandable_title:
+      description: Optional header inside the expandable blockquote.
+      required: false
+      selector:
+        text:
+    coalesce:
+      description: Enable semantic coalescing (>= 0.86 similarity).
+      default: true
+      selector:
+        boolean:
+    fanout_surfaces:
+      description: Fan out to subordinate jarvis-hub surfaces.
+      required: false
+      selector:
+        boolean:
     chat_id:
       description: Optional target Telegram chat ID.
       required: false
@@ -1238,6 +1280,96 @@ smart_notify:
       default: false
       selector:
         boolean:
+
+upsert_live_card:
+  description: Create or update an in-place self-updating Telegram Live-Card keyed by card_key.
+  fields:
+    card_key:
+      description: Unique key identifying the Live-Card.
+      required: true
+      selector:
+        text:
+    message:
+      description: Card body text.
+      required: true
+      selector:
+        text:
+          multiline: true
+    title:
+      description: Optional card title.
+      required: false
+      selector:
+        text:
+    topic:
+      description: Canonical topic slug (infra, code, smarthome, comms, qa, finance, devices, commute, janitor, assistant).
+      required: false
+      selector:
+        text:
+    expandable_details:
+      description: Optional expandable log or diagnostic details.
+      required: false
+      selector:
+        text:
+          multiline: true
+    disable_notification:
+      description: Send/update silently without sound.
+      default: true
+      selector:
+        boolean:
+    chat_id:
+      description: Optional target Telegram chat ID.
+      required: false
+      selector:
+        number:
+    thread_id:
+      description: Optional explicit topic thread ID override.
+      required: false
+      selector:
+        number:
+
+send_checklist:
+  description: Send a native Telegram Bot API 9.x checklist via AegisBot (with HTML fallback).
+  fields:
+    title:
+      description: Checklist title.
+      required: true
+      selector:
+        text:
+    tasks:
+      description: List of task strings or task dicts ({text, is_done}).
+      required: true
+      selector:
+        object:
+    topic:
+      description: Canonical topic slug.
+      required: false
+      selector:
+        text:
+    others_can_add_tasks:
+      description: Allow recipients to add tasks.
+      default: false
+      selector:
+        boolean:
+    others_can_mark_tasks_as_done:
+      description: Allow recipients to toggle completion.
+      default: true
+      selector:
+        boolean:
+    disable_notification:
+      description: Send silently.
+      default: false
+      selector:
+        boolean:
+    chat_id:
+      description: Optional target Telegram chat ID.
+      required: false
+      selector:
+        number:
+    thread_id:
+      description: Optional explicit topic thread ID override.
+      required: false
+      selector:
+        number:
 
 ci_webhook:
   description: Create or update a per-repository CI self-healing live card in AegisBot.
