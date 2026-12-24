@@ -35,15 +35,6 @@ Official AegisBot Homeassistant Integration
 [🛡️ Security](https://faserf.github.io/ha-aegisbot/security/)
 <!-- readme:docs-end -->
 
-## ✨ Features
-
-- **Platinum Quality Scale:** Certified across lifecycle, diagnostics, error handling, and typing standards (`quality_scale.yaml`).
-- **Zeroconf Auto-Discovery:** Automatic LAN/local discovery via `_ha-aegisbot._tcp.local.` with guided setup and Add-on Supervisor detection.
-- **HMAC-SHA256 Signed Webhooks:** Generates cryptographic `webhook_id` and `webhook_secret` per entry, verifies `X-AegisBot-Signature: sha256=<hmac>` (or `X-AegisBot-Webhook-Secret`) in constant time, and strictly allowlists forwarded Home Assistant bus events (`aegisbot_command`, `aegisbot_text`, `aegisbot_callback`, `aegisbot_poll_answer`, `aegisbot_poll_update`, `aegisbot_poll_result`).
-- **Reauth & Reconfigure Flows:** Handles `401`/`403` via `ConfigEntryAuthFailed` with full UI re-authentication and endpoint/token reconfiguration, honoring `scan_interval` and redacting `webhook_secret` in diagnostics.
-- **20/20 Group Lock Switches:** Exposes all 20 AegisBot content locks per group (`media`, `links`, `rtl`, `stickers`, `gifs`, `documents`, `voice`, `video_notes`, `contacts`, `location`, `games`, `polls`, `inline`, `buttons`, `forwards`, `commands`, `emails`, `usernames`, `markdown`, and `invites`).
-- **Native `NotifyEntity` & Ingress UI:** Replaced the legacy custom sidebar stub panel with native AegisBot Add-on Ingress and migrated notifications to `NotifyEntity`.
-
 <!-- readme:auto-start -->
 
 ## 🏗️ Architecture Overview
@@ -53,7 +44,6 @@ Official AegisBot Homeassistant Integration (`v1.0.4-dev0`)
 - **Type:** `ha-integration`
 - **Repository:** `https://github.com/FaserF/ha-aegisbot`
 - **HA Domain:** `aegisbot` (`local_polling`)
-- **Detected CLI Flags:** 3 option(s)
 
 ## 📋 Prerequisites
 
@@ -70,8 +60,8 @@ Official AegisBot Homeassistant Integration (`v1.0.4-dev0`)
 
 | Key | Scope | Type | Description |
 | :--- | :--- | :--- | :--- |
-| `url` | `config:user` | `string/auto` | Instance URL |
-| `api_key` | `config:user, config:discovery_confirm` | `string/auto` | API Key |
+| `url` | `config:user, config:reconfigure` | `string/auto` | Instance URL |
+| `api_key` | `config:user, config:discovery_confirm, config:reauth_confirm, config:reconfigure` | `string/auto` | API Key |
 | `allowed_chat_ids` | `config:user, config:discovery_confirm, options:init` | `string/auto` | Allowed Chat IDs (comma-separated, optional) |
 | `manual_setup` | `config:hassio_confirm` | `string/auto` | Configure manual/standalone URL instead |
 | `privacy_accepted` | `config:privacy` | `string/auto` | I understand and accept this data processing |
