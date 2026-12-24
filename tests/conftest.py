@@ -22,8 +22,8 @@ def pytest_sessionstart(session: Any) -> None:  # noqa: ARG001
         import pytest_socket
 
         pytest_socket.enable_sockets()
-    except Exception:
-        pass
+    except (ImportError, AttributeError, OSError):
+        return
 
 
 def _ensure_sockets() -> None:
@@ -51,8 +51,8 @@ def _ensure_sockets() -> None:
                     socket.socket = old_sock
 
             socket.socketpair = _safe_socketpair
-    except Exception:
-        pass
+    except (ImportError, AttributeError, OSError):
+        return
 
 
 def pytest_runtest_setup(item: Any) -> None:  # noqa: ARG001

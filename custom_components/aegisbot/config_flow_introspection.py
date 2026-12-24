@@ -136,8 +136,8 @@ def _package_fingerprint(pkg: Path) -> str:
         try:
             st = manifest_p.stat()
             parts.append(f"m:{st.st_mtime_ns}:{st.st_size}")
-        except OSError:
-            pass
+        except OSError as err:
+            parts.append(f"m_err:{type(err).__name__}")
     try:
         for pyf in sorted(pkg.rglob("*.py")):
             if "__pycache__" in pyf.parts or pyf.name in _SKIP_PY_FILES:
@@ -150,7 +150,7 @@ def _package_fingerprint(pkg: Path) -> str:
             except OSError:
                 continue
     except OSError:
-        pass
+        return "|".join(parts)
     return "|".join(parts)
 
 
