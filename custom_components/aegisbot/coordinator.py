@@ -137,9 +137,7 @@ class AegisBotDataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 ) from health
             if isinstance(health, BaseException):
                 msg = str(health)
-                if any(
-                    k in msg.lower() for k in ("timeout", "connect", "unreachable")
-                ):
+                if any(k in msg.lower() for k in ("timeout", "connect", "unreachable")):
                     raise UpdateFailedUnreachable(
                         f"Error communicating with API: {msg}"
                     ) from health
@@ -164,7 +162,9 @@ class AegisBotDataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 }
 
             return {
-                "health": health if isinstance(health, dict) else prev.get("health", {}),
+                "health": health
+                if isinstance(health, dict)
+                else prev.get("health", {}),
                 "stats": (
                     stats.get("data", {})
                     if isinstance(stats, dict)
