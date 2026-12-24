@@ -1,0 +1,19 @@
+{
+  "services": {
+    "send_message": "mdi:send",
+    "leave_chat": "mdi:exit-run",
+    "send_audio": "mdi:music",
+    "send_sticker": "mdi:sticker-emoji",
+    "send_chat_action": "mdi:dots-horizontal",
+    "send_video_note": "mdi:video-outline",
+    "send_dice": "mdi:dice-5",
+    "send_venue": "mdi:map-marker-radius",
+    "send_contact": "mdi:account-box",
+    "edit_message_media": "mdi:image-edit",
+    "edit_live_location": "mdi:crosshairs-gps",
+    "stop_live_location": "mdi:map-marker-off",
+    "set_message_reaction": "mdi:emoticon-outline",
+    "forward_message": "mdi:forward",
+    "copy_message": "mdi:content-copy"
+  }
+}
