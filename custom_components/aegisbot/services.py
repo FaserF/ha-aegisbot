@@ -30,6 +30,8 @@ ADMIN_SERVICE_NAMES: tuple[str, ...] = (
     "mark_notifications_read",
     "whatsapp_action",
     "smart_notify",
+    "upsert_live_card",
+    "send_checklist",
     "ci_webhook",
 )
 
@@ -127,6 +129,14 @@ def register_admin_services(
         res = await coordinator.api.async_hermes_smart_notify(dict(call.data))
         return {"success": True, **(res if isinstance(res, dict) else {})}
 
+    async def handle_upsert_live_card(call: ServiceCall) -> ServiceResponse:
+        res = await coordinator.api.async_hermes_upsert_live_card(dict(call.data))
+        return {"success": True, **(res if isinstance(res, dict) else {})}
+
+    async def handle_send_checklist(call: ServiceCall) -> ServiceResponse:
+        res = await coordinator.api.async_hermes_send_checklist(dict(call.data))
+        return {"success": True, **(res if isinstance(res, dict) else {})}
+
     async def handle_ci_webhook(call: ServiceCall) -> ServiceResponse:
         res = await coordinator.api.async_hermes_ci_webhook(dict(call.data))
         return {"success": True, **(res if isinstance(res, dict) else {})}
@@ -147,10 +157,12 @@ def register_admin_services(
         "mark_notifications_read": handle_mark_notifications_read,
         "whatsapp_action": handle_whatsapp_action,
         "smart_notify": handle_smart_notify,
+        "upsert_live_card": handle_upsert_live_card,
+        "send_checklist": handle_send_checklist,
         "ci_webhook": handle_ci_webhook,
     }
     for name, handler in handlers.items():
-        if name in ("smart_notify", "ci_webhook"):
+        if name in ("smart_notify", "upsert_live_card", "send_checklist", "ci_webhook"):
             hass.services.async_register(
                 DOMAIN,
                 name,

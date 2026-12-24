@@ -98,3 +98,23 @@ class _AegisBotApiClientPart5Mixin:
             url=f"{self._url}/api/v1/hermes-connector/ci-webhook",
             data=payload,
         )
+
+    async def async_hermes_upsert_live_card(
+        self, payload: dict[str, Any]
+    ) -> dict[str, Any]:
+        """Create or update an in-place Live-Card keyed by card_key."""
+        return await self._api_wrapper(
+            method="post",
+            url=f"{self._url}/api/v1/hermes-connector/live-card",
+            data=payload,
+        )
+
+    async def async_hermes_send_checklist(
+        self, payload: dict[str, Any]
+    ) -> dict[str, Any]:
+        """Send a native Bot API 9.x checklist via AegisBot."""
+        return await self._api_wrapper(
+            method="post",
+            url=f"{self._url}/api/v1/hermes-connector/checklist",
+            data=payload,
+        )
