@@ -376,7 +376,7 @@ class _AegisBotApiClientPart1Mixin:
 
         try:
             # Use asyncio_timeout for modern Python / Home Assistant compatibility
-            async with asyncio_timeout(10):
+            async with asyncio_timeout(20):
                 response = await self._session.request(
                     method=method,
                     url=url,

@@ -98,7 +98,15 @@ class AegisBotDataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         )
 
     async def _async_update_data(self) -> dict[str, Any]:
-        """Update data via library."""
+        """Update data via library with bounded concurrency and graceful fallback."""
+        sem = asyncio.Semaphore(4)
+
+        async def _guarded(coro: Any) -> Any:
+            async with sem:
+                return await coro
+
+        prev: dict[str, Any] = self.data if isinstance(self.data, dict) else {}
+
         try:
             (
                 health,
@@ -111,15 +119,15 @@ class AegisBotDataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 hermes_cfg,
                 hermes_analytics,
             ) = await asyncio.gather(
-                self.api.async_get_data(),
-                self.api.async_get_stats(),
-                self.api.async_get_group_health(),
-                self.api.async_get_all_locks(),
-                self.api.async_get_security_intel(),
-                self.api.async_get_maintenance_status(),
-                self.api.async_get_whatsapp_status(),
-                self.api.async_get_hermes_connector_config(),
-                self.api.async_get_hermes_connector_analytics(),
+                _guarded(self.api.async_get_data()),
+                _guarded(self.api.async_get_stats()),
+                _guarded(self.api.async_get_group_health()),
+                _guarded(self.api.async_get_all_locks()),
+                _guarded(self.api.async_get_security_intel()),
+                _guarded(self.api.async_get_maintenance_status()),
+                _guarded(self.api.async_get_whatsapp_status()),
+                _guarded(self.api.async_get_hermes_connector_config()),
+                _guarded(self.api.async_get_hermes_connector_analytics()),
                 return_exceptions=True,
             )
 
@@ -128,48 +136,77 @@ class AegisBotDataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     f"Authentication failed: {health}"
                 ) from health
             if isinstance(health, BaseException):
-                raise UpdateFailed(
-                    f"Error communicating with API: {health}"
-                ) from health
+                msg = str(health)
+                if any(
+                    k in msg.lower() for k in ("timeout", "connect", "unreachable")
+                ):
+                    raise UpdateFailedUnreachable(
+                        f"Error communicating with API: {msg}"
+                    ) from health
+                raise UpdateFailed(f"Error communicating with API: {msg}") from health
 
-            lock_map: dict[Any, Any] = {}
+            lock_map: dict[Any, Any] = prev.get("locks", {})
             if isinstance(locks, list):
                 lock_map = {
                     lock_data["group_id"]: lock_data["locks"] for lock_data in locks
                 }
 
-            return {
-                "health": health if isinstance(health, dict) else {},
-                "stats": stats.get("data", {}) if isinstance(stats, dict) else {},
-                "groups": {
+            groups_map: dict[Any, Any] = prev.get("groups", {})
+            if isinstance(groups, list):
+                groups_map = {
                     (
                         int(g["group_id"])
                         if str(g.get("group_id", "")).lstrip("-").isdigit()
                         else g.get("group_id")
                     ): g
-                    for g in (groups if isinstance(groups, list) else [])
+                    for g in groups
                     if isinstance(g, dict) and "group_id" in g
-                },
+                }
+
+            return {
+                "health": health if isinstance(health, dict) else prev.get("health", {}),
+                "stats": (
+                    stats.get("data", {})
+                    if isinstance(stats, dict)
+                    else prev.get("stats", {})
+                ),
+                "groups": groups_map,
                 "locks": lock_map,
-                "intel": intel.get("data", {}) if isinstance(intel, dict) else {},
+                "intel": (
+                    intel.get("data", {})
+                    if isinstance(intel, dict)
+                    else prev.get("intel", {})
+                ),
                 "maintenance": (
                     maintenance.get("data", {})
                     if isinstance(maintenance, dict) and "data" in maintenance
-                    else (maintenance if isinstance(maintenance, dict) else {})
+                    else (
+                        maintenance
+                        if isinstance(maintenance, dict)
+                        else prev.get("maintenance", {})
+                    )
                 ),
                 "whatsapp": (
                     whatsapp.get("data", {})
                     if isinstance(whatsapp, dict) and "data" in whatsapp
-                    else (whatsapp if isinstance(whatsapp, dict) else {})
+                    else (
+                        whatsapp
+                        if isinstance(whatsapp, dict)
+                        else prev.get("whatsapp", {})
+                    )
                 ),
                 "hermes_connector": (
-                    hermes_cfg if isinstance(hermes_cfg, dict) else {}
+                    hermes_cfg
+                    if isinstance(hermes_cfg, dict)
+                    else prev.get("hermes_connector", {})
                 ),
                 "hermes_analytics": (
-                    hermes_analytics if isinstance(hermes_analytics, dict) else {}
+                    hermes_analytics
+                    if isinstance(hermes_analytics, dict)
+                    else prev.get("hermes_analytics", {})
                 ),
             }
-        except ConfigEntryAuthFailed:
+        except (ConfigEntryAuthFailed, UpdateFailed, UpdateFailedUnreachable):
             raise
         except AegisBotApiClientAuthenticationError as error:
             raise ConfigEntryAuthFailed(f"Authentication failed: {error}") from error
