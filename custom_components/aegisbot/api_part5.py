@@ -91,9 +91,7 @@ class _AegisBotApiClientPart5Mixin:
             data=payload,
         )
 
-    async def async_hermes_ci_webhook(
-        self, payload: dict[str, Any]
-    ) -> dict[str, Any]:
+    async def async_hermes_ci_webhook(self, payload: dict[str, Any]) -> dict[str, Any]:
         """Send or update a CI self-healing live card via AegisBot."""
         return await self._api_wrapper(
             method="post",
