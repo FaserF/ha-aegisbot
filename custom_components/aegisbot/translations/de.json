@@ -136,6 +136,15 @@
       },
       "warnings": {
         "name": "Warnungen"
+      },
+      "hermes_tokens_saved": {
+        "name": "Hermes gesparte Tokens"
+      },
+      "hermes_active_mode": {
+        "name": "Hermes aktiver Modus"
+      },
+      "poller_lease_holder": {
+        "name": "Poller-Lease-Inhaber"
       }
     },
     "binary_sensor": {
