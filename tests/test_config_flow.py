@@ -160,6 +160,7 @@ async def test_options_flow(hass):
                     CONF_IGNORED_COMMANDS: "secret_cmd, admin_only",
                     CONF_ALLOWED_CHAT_IDS: "-100789, -100999",
                 },
+                "github_api": {},
             },
         )
         await hass.async_block_till_done()

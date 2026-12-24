@@ -151,3 +151,13 @@ def mock_api():
         )
         client.async_register_ha_webhook = AsyncMock(return_value={"success": True})
         yield client
+
+
+@pytest.fixture(autouse=True)
+def mock_self_update_github_fetch():
+    """Prevent outbound GitHub HTTP calls from the self-update entity during tests."""
+    with patch(
+        "custom_components.aegisbot.self_update_base.async_fetch_github_release",
+        new=AsyncMock(return_value=None),
+    ):
+        yield
