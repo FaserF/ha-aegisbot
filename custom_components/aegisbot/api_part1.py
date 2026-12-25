@@ -392,11 +392,11 @@ class _AegisBotApiClientPart1Mixin:
 
         except TimeoutError as exception:
             raise AegisBotApiClientCommunicationError(
-                "Timeout error fetching information from API",
+                f"Timeout error fetching information from API ({url}): {exception}",
             ) from exception
         except (aiohttp.ClientError, socket.gaierror) as exception:
             raise AegisBotApiClientCommunicationError(
-                "Error fetching information from API",
+                f"Error fetching information from API ({url}): {exception}",
             ) from exception
         except AegisBotApiClientError:
             raise
