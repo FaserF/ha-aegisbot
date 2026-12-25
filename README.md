@@ -1,14 +1,14 @@
 <!-- readme:header-start -->
 <!-- ha-marketplace:exclude-start -->
 <p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=03a9f4&height=200&section=header&text=AegisBot&fontSize=44&fontColor=ffffff&fontAlignY=40&desc=Official%20AegisBot%20Homeassistant%20Integration&descAlignY=68&descSize=18" alt="AegisBot Banner" width="100%">
+  <img src="https://opengraph.githubassets.com/1/FaserF/ha-aegisbot" alt="AegisBot Banner" width="100%">
 </p>
 <!-- ha-marketplace:exclude-end -->
 
 # AegisBot
 
 <!-- ha-marketplace:exclude-start -->
-[![CI](https://github.com/FaserF/ha-aegisbot/actions/workflows/ci.yml/badge.svg)](https://github.com/FaserF/ha-aegisbot/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/FaserF/ha-aegisbot/ci.yml?label=CI&style=flat-square)](https://github.com/FaserF/ha-aegisbot/actions/workflows/ci.yml)
 [![Downloads (Current release)](https://img.shields.io/github/downloads/FaserF/ha-aegisbot/latest/aegisbot.zip?label=Downloads%20(Current%20release)&style=flat-square)](https://github.com/FaserF/ha-aegisbot/releases)
 [![GitHub Release](https://img.shields.io/github/v/release/FaserF/ha-aegisbot?style=flat-square)](https://github.com/FaserF/ha-aegisbot/releases)
 [![License](https://img.shields.io/github/license/FaserF/ha-aegisbot.svg?style=flat-square)](LICENSE)
@@ -21,16 +21,13 @@ Official AegisBot Homeassistant Integration
 
 ## 🧭 Quick Links
 
-| | | | |
-| :--- | :--- | :--- | :--- |
-| [📖 Docs](https://faserf.github.io/ha-aegisbot/) | [✨ Features](#-features) | [📦 Installation](#-installation) | [🐛 Issues](https://github.com/FaserF/ha-aegisbot/issues) |
-| [🏠 All HA Projects](https://fabiseitz.de/ha) | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license) |
+[📖 Docs](https://faserf.github.io/ha-aegisbot/) · [✨ Features](#-features) · [📦 Installation](#-installation) · [🐛 Issues](https://github.com/FaserF/ha-aegisbot/issues) · [🏠 All HA Projects](https://fabiseitz.de/ha) · [🤝 Contributing](#-contributing) · [❤️ Support](#-support-this-project) · [📄 License](#-license)
 <!-- readme:header-end -->
 
 <!-- readme:docs-start -->
-## 📖 Documentation & Guides
+## 📖 Website, Live Demo & Documentation
 
-> Browse the interactive documentation UI at **[https://faserf.github.io/ha-aegisbot/](https://faserf.github.io/ha-aegisbot/)** — featuring full-text search, dark/light mode, configuration guides, and FAQ.
+> Explore the website & interactive documentation at **[https://faserf.github.io/ha-aegisbot/](https://faserf.github.io/ha-aegisbot/)** — featuring full-text search, dark/light mode, configuration guides, and FAQ.
 
 [🛡️ Security](https://faserf.github.io/ha-aegisbot/security/)
 <!-- readme:docs-end -->
