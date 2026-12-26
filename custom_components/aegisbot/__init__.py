@@ -33,6 +33,7 @@ from .const import (
     WEBHOOK_SIGNATURE_HEADER,
 )
 from .coordinator import AegisBotDataCoordinator
+from .pii_migration import async_sanitize_entry_and_registry
 from .services import async_remove_all_services, register_admin_services
 
 _LOGGER = logging.getLogger(__name__)
@@ -158,6 +159,12 @@ def _discover_automation_commands(
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up AegisBot from a config entry."""
+    await async_sanitize_entry_and_registry(
+        hass,
+        entry,
+        "AegisBot",
+        pii_pattern=r"(?i)(?:https?://|[a-z0-9._%+-]+@[a-z0-9.-]+|\.tailnet\.|\b(?:10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])|192\.168|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7]))\.\d{1,3}\.\d{1,3}\b)",
+    )
     webhook_id, webhook_secret = _ensure_webhook_credentials(hass, entry)
 
     coordinator = AegisBotDataCoordinator(hass, entry)
