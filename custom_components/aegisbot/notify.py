@@ -165,17 +165,13 @@ def _build_bot_api9_markup(
         if copy_row:
             rows.append(copy_row)
     if feedback:
-        tag_ref = str(data.get("tag") or "alert")[:24]
-        rows.append(
-            [
-                {"text": "👍 Hilfreich", "callback_data": f"fb:{tag_ref}:useful"[:64]},
-                {
-                    "text": "⏰ 2h Snooze",
-                    "callback_data": f"fb:{tag_ref}:snooze_2h"[:64],
-                },
-                {"text": "🔇 Weniger", "callback_data": f"fb:{tag_ref}:less"[:64]},
-            ]
-        )
+        t = str(data.get("tag") or "alert")[:24]
+        v1 = str(data.get("feedback_format") or "v2").lower() == "v1"
+        rows.append([
+            {"text": "👍 Hilfreich", "callback_data": (f"fb:{t}:useful" if v1 else f"fb:up:{t}")[:64]},
+            {"text": "⏰ 2h Snooze", "callback_data": (f"fb:{t}:snooze_2h" if v1 else f"fb:snooze:{t}")[:64]},
+            {"text": "🔇 Weniger", "callback_data": (f"fb:{t}:less" if v1 else f"fb:less:{t}")[:64]},
+        ])
     return None, {"inline_keyboard": rows}
 
 

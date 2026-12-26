@@ -17,6 +17,8 @@ CONF_ENABLE_TELEGRAM_PROXY = "enable_telegram_proxy"
 CONF_DEFAULT_BOT_ID = "default_bot_id"
 CONF_AUTO_SYNC_COMMANDS = "auto_sync_commands"
 CONF_IGNORED_COMMANDS = "ignored_commands"
+CONF_FEEDBACK_FORMAT = "feedback_format"
+DEFAULT_FEEDBACK_FORMAT = "v2"
 CONF_BOT = "bot"
 CONF_BOT_ID = "bot_id"
 

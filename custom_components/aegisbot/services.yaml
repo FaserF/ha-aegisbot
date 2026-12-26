@@ -1280,6 +1280,16 @@ smart_notify:
       default: false
       selector:
         boolean:
+    action_buttons:
+      description: Optional inline action button rows (label, callback_data, or url).
+      required: false
+      selector:
+        object:
+    copy_buttons:
+      description: Optional Bot API 9.x copy_text buttons (label and text).
+      required: false
+      selector:
+        object:
 
 upsert_live_card:
   description: Create or update an in-place self-updating Telegram Live-Card keyed by card_key.
@@ -1311,6 +1321,16 @@ upsert_live_card:
       selector:
         text:
           multiline: true
+    action_buttons:
+      description: Optional inline action button rows (label, callback_data, or url).
+      required: false
+      selector:
+        object:
+    copy_buttons:
+      description: Optional Bot API 9.x copy_text buttons (label and text).
+      required: false
+      selector:
+        object:
     disable_notification:
       description: Send/update silently without sound.
       default: true
