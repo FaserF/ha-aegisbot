@@ -8,6 +8,11 @@
           "url": "Instanz-URL",
           "api_key": "API-Schlüssel",
           "allowed_chat_ids": "Erlaubte Chat-IDs (Komma-getrennt, optional)"
+        },
+        "data_description": {
+          "url": "Basis-URL Ihrer AegisBot-Instanz (z. B. http://localhost:8077).",
+          "api_key": "In AegisBot konfigurierter API-Schlüssel zur Authentifizierung von Anfragen.",
+          "allowed_chat_ids": "Optionale Komma-getrennte Telegram-Chat-IDs, die mit Home Assistant interagieren dürfen."
         }
       },
       "discovery_confirm": {
@@ -16,6 +21,10 @@
         "data": {
           "api_key": "API-Schlüssel",
           "allowed_chat_ids": "Erlaubte Chat-IDs (Komma-getrennt, optional)"
+        },
+        "data_description": {
+          "api_key": "API-Schlüssel der entdeckten AegisBot-Instanz.",
+          "allowed_chat_ids": "Optionale Komma-getrennte Telegram-Chat-IDs, die mit Home Assistant interagieren dürfen."
         }
       },
       "hassio_confirm": {
@@ -23,6 +32,9 @@
         "description": "Möchten Sie das offizielle {addon}-Addon installieren und starten?",
         "data": {
           "manual_setup": "Manuell / Standalone-URL konfigurieren"
+        },
+        "data_description": {
+          "manual_setup": "Supervisor-Addon-Installation überspringen und stattdessen eine externe AegisBot-URL angeben."
         }
       },
       "reauth_confirm": {
@@ -30,6 +42,9 @@
         "description": "Der API-Schlüssel für {url} ist nicht mehr gültig. Geben Sie einen neuen API-Schlüssel ein.",
         "data": {
           "api_key": "API-Schlüssel"
+        },
+        "data_description": {
+          "api_key": "Neuer gültiger API-Schlüssel für die bestehende AegisBot-Instanz."
         }
       },
       "reconfigure": {
@@ -38,6 +53,10 @@
         "data": {
           "url": "Instanz-URL",
           "api_key": "API-Schlüssel"
+        },
+        "data_description": {
+          "url": "Aktualisierte Basis-URL Ihrer AegisBot-Instanz.",
+          "api_key": "Aktualisierter API-Schlüssel zur Authentifizierung bei AegisBot."
         }
       },
       "privacy": {
@@ -47,6 +66,11 @@
           "privacy_accepted": "Ich habe die Datenverarbeitung verstanden und akzeptiere sie",
           "sentinel_issues_opt_in": "Optional: Geschwärzte Fehler- & Diagnoseberichte über HA Sentinel teilen",
           "sentinel_analytics_opt_in": "Optional: Anonyme Nutzungszähler über HA Sentinel teilen"
+        },
+        "data_description": {
+          "privacy_accepted": "Erforderliche Bestätigung, dass Sie die Datenverarbeitung dieser Integration gelesen haben.",
+          "sentinel_issues_opt_in": "Sendet geschwärzte Fehlerdiagnosen an HA Sentinel, wenn aktiviert.",
+          "sentinel_analytics_opt_in": "Sendet anonyme, aggregierte Nutzungszähler an HA Sentinel, wenn aktiviert."
         }
       }
     },
@@ -89,6 +113,14 @@
           "default_bot_id": "Standard Bot-ID oder -Benutzername (optional)",
           "ignored_commands": "Ignorierte Befehle (Komma-getrennt, werden nicht im Telegram-Menü registriert)",
           "allowed_chat_ids": "Erlaubte Telegram Chat-IDs (Komma-getrennt)"
+        },
+        "data_description": {
+          "scan_interval": "Wie häufig Home Assistant Telemetriedaten von AegisBot abruft (mindestens 5 Sekunden).",
+          "enable_telegram_proxy": "Stellt die AegisBot-Notify-Plattform und Telegram-Bot-Proxy-Aktionen in Home Assistant bereit.",
+          "auto_sync_commands": "Synchronisiert Befehlsauslöser aus Home-Assistant-Automationen automatisch mit dem Telegram-Befehlsmenü.",
+          "default_bot_id": "Optionale Standard-Bot-ID oder @Benutzername, wenn mehrere Bots in AegisBot registriert sind.",
+          "ignored_commands": "Komma-getrennte Befehlsnamen, die von der automatischen Telegram-Menü-Synchronisierung ausgeschlossen werden.",
+          "allowed_chat_ids": "Komma-getrennte Telegram-Chat-IDs, die Webhook-Befehle an Home Assistant senden dürfen."
         },
         "sections": {
           "github_api": {

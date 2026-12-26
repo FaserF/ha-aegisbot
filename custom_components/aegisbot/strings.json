@@ -8,6 +8,11 @@
           "url": "Instance URL",
           "api_key": "API Key",
           "allowed_chat_ids": "Allowed Chat IDs (comma-separated, optional)"
+        },
+        "data_description": {
+          "url": "Base URL of your AegisBot instance (for example http://localhost:8077).",
+          "api_key": "API key configured in AegisBot to authenticate requests.",
+          "allowed_chat_ids": "Optional comma-separated Telegram chat IDs permitted to interact with Home Assistant."
         }
       },
       "discovery_confirm": {
@@ -16,6 +21,10 @@
         "data": {
           "api_key": "API Key",
           "allowed_chat_ids": "Allowed Chat IDs (comma-separated, optional)"
+        },
+        "data_description": {
+          "api_key": "API key configured on the discovered AegisBot instance.",
+          "allowed_chat_ids": "Optional comma-separated Telegram chat IDs permitted to interact with Home Assistant."
         }
       },
       "hassio_confirm": {
@@ -23,6 +32,9 @@
         "description": "Do you want to install and start the official {addon} Add-on?",
         "data": {
           "manual_setup": "Configure manual/standalone URL instead"
+        },
+        "data_description": {
+          "manual_setup": "Skip Supervisor add-on installation and enter an external AegisBot URL manually."
         }
       },
       "reauth_confirm": {
@@ -30,6 +42,9 @@
         "description": "The API key for {url} is no longer valid. Enter a new API key to reconnect.",
         "data": {
           "api_key": "API Key"
+        },
+        "data_description": {
+          "api_key": "New valid API key for the existing AegisBot instance."
         }
       },
       "reconfigure": {
@@ -38,6 +53,10 @@
         "data": {
           "url": "Instance URL",
           "api_key": "API Key"
+        },
+        "data_description": {
+          "url": "Updated base URL of your AegisBot instance.",
+          "api_key": "Updated API key used to authenticate with AegisBot."
         }
       },
       "privacy": {
@@ -47,6 +66,11 @@
           "privacy_accepted": "I understand and accept this data processing",
           "sentinel_issues_opt_in": "Optional: Share redacted error & diagnostic reports via HA Sentinel",
           "sentinel_analytics_opt_in": "Optional: Share anonymous usage counters via HA Sentinel"
+        },
+        "data_description": {
+          "privacy_accepted": "Required confirmation that you reviewed how this integration processes data.",
+          "sentinel_issues_opt_in": "Send redacted error diagnostics to HA Sentinel when enabled.",
+          "sentinel_analytics_opt_in": "Send anonymous aggregate usage counts to HA Sentinel when enabled."
         }
       }
     },
@@ -89,6 +113,14 @@
           "default_bot_id": "Default Bot ID or Username (optional)",
           "ignored_commands": "Ignored Commands (comma-separated, won't sync to Telegram menu)",
           "allowed_chat_ids": "Allowed Telegram Chat IDs (comma-separated)"
+        },
+        "data_description": {
+          "scan_interval": "How often Home Assistant polls AegisBot for updated telemetry (minimum 5 seconds).",
+          "enable_telegram_proxy": "Expose the AegisBot notify platform and Telegram bot proxy actions in Home Assistant.",
+          "auto_sync_commands": "Automatically publish Home Assistant automation command triggers to the Telegram command menu.",
+          "default_bot_id": "Optional default bot ID or @username when multiple bots are registered in AegisBot.",
+          "ignored_commands": "Comma-separated command names to exclude from automatic Telegram menu synchronization.",
+          "allowed_chat_ids": "Comma-separated Telegram chat IDs allowed to send webhook commands to Home Assistant."
         },
         "sections": {
           "github_api": {
