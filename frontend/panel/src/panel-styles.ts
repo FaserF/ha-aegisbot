@@ -65,6 +65,11 @@ export const aegisbotPanelStyles = css`
     cursor: pointer;
     transition: transform 140ms ease, border-color 140ms ease;
   }
+  .ab-input:focus-visible,
+  .ab-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
   .ab-btn:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--accent); }
   .ab-btn:disabled { opacity: 0.45; cursor: not-allowed; }
   .ab-btn-primary {
@@ -112,6 +117,10 @@ export const aegisbotPanelStyles = css`
   .ab-muted { font-size: 0.82rem; color: var(--muted); margin: 0; }
   .ab-feedback { font-size: 0.78rem; color: var(--ok); margin: var(--space-2, 8px) 0 0; }
   .ab-feedback-err { color: var(--err); }
+  @media (prefers-reduced-motion: reduce) {
+    .ab-btn { transition: none; }
+    .ab-btn:hover:not(:disabled) { transform: none; }
+  }
   svg text { fill: currentColor !important; }
   :host {
     --faserf-text: currentColor;

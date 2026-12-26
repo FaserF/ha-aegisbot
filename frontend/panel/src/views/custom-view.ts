@@ -223,7 +223,13 @@ export function renderCustomView(
                       <button class="ab-btn" @click=${actions.onRefresh}>Refresh Telemetry</button>
                     </div>
                     ${actions.actionStatus
-                      ? html`<p class="ab-feedback ${actions.actionError ? "ab-feedback-err" : ""}">${actions.actionStatus}</p>`
+                      ? html`<p
+                          class="ab-feedback ${actions.actionError ? "ab-feedback-err" : ""}"
+                          role=${actions.actionError ? "alert" : "status"}
+                          aria-live=${actions.actionError ? "assertive" : "polite"}
+                        >
+                          ${actions.actionStatus}
+                        </p>`
                       : nothing}
                   </div>
                 `
@@ -247,6 +253,7 @@ export function renderCustomView(
                         ${actions && ent.entity_id.startsWith("switch.")
                           ? html`<button
                               class="ab-btn"
+                              aria-label="Toggle ${st?.attributes?.friendly_name || ent.name || ent.entity_id}"
                               @click=${() => actions.onCallService("switch", "toggle", { entity_id: ent.entity_id })}
                             >
                               Toggle
@@ -254,6 +261,7 @@ export function renderCustomView(
                           : actions && ent.entity_id.startsWith("button.")
                             ? html`<button
                                 class="ab-btn"
+                                aria-label="Press ${st?.attributes?.friendly_name || ent.name || ent.entity_id}"
                                 @click=${() => actions.onCallService("button", "press", { entity_id: ent.entity_id })}
                               >
                                 Press
