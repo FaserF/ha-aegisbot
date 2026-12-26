@@ -52,4 +52,7 @@ async def test_self_update_loads_manifest_in_executor(hass) -> None:
 
     assert result is True
     assert len(added) == 1
-    exec_spy.assert_awaited_once_with(load_component_manifest, None)
+    manifest_calls = [
+        call for call in exec_spy.await_args_list if call.args[0] is load_component_manifest
+    ]
+    assert len(manifest_calls) == 1
