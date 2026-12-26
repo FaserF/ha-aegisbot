@@ -385,9 +385,26 @@ class _AegisBotApiClientPart1Mixin:
                 )
                 if response.status in (401, 403):
                     raise AegisBotApiClientAuthenticationError(
-                        "Invalid credentials",
+                        f"Invalid credentials (HTTP {response.status})",
                     )
-                response.raise_for_status()
+                if response.status >= 400:
+                    detail = ""
+                    try:
+                        err_body = await response.json(content_type=None)
+                        if isinstance(err_body, dict):
+                            raw_detail = err_body.get("detail") or err_body.get("description") or err_body.get("error")
+                            detail = str(raw_detail or "")[:400]
+                        elif err_body:
+                            detail = str(err_body)[:400]
+                    except Exception:
+                        try:
+                            detail = (await response.text())[:400]
+                        except Exception:
+                            detail = ""
+                    msg = f"HTTP {response.status} from {url}"
+                    if detail:
+                        msg = f"{msg}: {detail}"
+                    raise AegisBotApiClientCommunicationError(msg)
                 return await response.json()
 
         except TimeoutError as exception:

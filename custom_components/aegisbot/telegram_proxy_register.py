@@ -6,7 +6,7 @@ import logging
 from typing import Any
 
 from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, SupportsResponse
 
 from .const import (
     DOMAIN,
@@ -76,8 +76,18 @@ def register_telegram_proxy_services(
     handle_set_chat_description = _h["handle_set_chat_description"]
     handle_leave_chat = _h["handle_leave_chat"]
 
-    hass.services.async_register(DOMAIN, "send_message", handle_send_message)
-    hass.services.async_register(DOMAIN, "send_photo", handle_send_photo)
+    hass.services.async_register(
+        DOMAIN,
+        "send_message",
+        handle_send_message,
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        "send_photo",
+        handle_send_photo,
+        supports_response=SupportsResponse.OPTIONAL,
+    )
     hass.services.async_register(DOMAIN, "send_video", handle_send_video)
     hass.services.async_register(DOMAIN, "send_document", handle_send_document)
     hass.services.async_register(DOMAIN, "send_animation", handle_send_animation)

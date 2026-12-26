@@ -214,6 +214,10 @@ class _AegisBotApiClientPart4Mixin:
         reply_to_message_id: int | None = None,
         message_thread_id: int | None = None,
         bot_id: int | str | None = None,
+        protect_content: bool | None = None,
+        message_effect_id: str | None = None,
+        link_preview_options: dict[str, Any] | None = None,
+        reply_parameters: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         """Send a text message via Telegram."""
         payload: dict[str, Any] = {
@@ -234,6 +238,14 @@ class _AegisBotApiClientPart4Mixin:
             payload["message_thread_id"] = message_thread_id
         if bot_id is not None:
             payload["bot_id"] = bot_id
+        if protect_content is not None:
+            payload["protect_content"] = protect_content
+        if message_effect_id is not None:
+            payload["message_effect_id"] = message_effect_id
+        if link_preview_options is not None:
+            payload["link_preview_options"] = link_preview_options
+        if reply_parameters is not None:
+            payload["reply_parameters"] = reply_parameters
 
         return await self._api_wrapper(
             method="post",
@@ -254,6 +266,11 @@ class _AegisBotApiClientPart4Mixin:
         reply_to_message_id: int | None = None,
         message_thread_id: int | None = None,
         bot_id: int | str | None = None,
+        protect_content: bool | None = None,
+        message_effect_id: str | None = None,
+        has_spoiler: bool | None = None,
+        show_caption_above_media: bool | None = None,
+        reply_parameters: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         """Send a photo via Telegram."""
         payload: dict[str, Any] = {
@@ -277,6 +294,16 @@ class _AegisBotApiClientPart4Mixin:
             payload["message_thread_id"] = message_thread_id
         if bot_id is not None:
             payload["bot_id"] = bot_id
+        if protect_content is not None:
+            payload["protect_content"] = protect_content
+        if message_effect_id is not None:
+            payload["message_effect_id"] = message_effect_id
+        if has_spoiler is not None:
+            payload["has_spoiler"] = has_spoiler
+        if show_caption_above_media is not None:
+            payload["show_caption_above_media"] = show_caption_above_media
+        if reply_parameters is not None:
+            payload["reply_parameters"] = reply_parameters
 
         return await self._api_wrapper(
             method="post",

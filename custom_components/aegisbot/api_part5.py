@@ -118,3 +118,13 @@ class _AegisBotApiClientPart5Mixin:
             url=f"{self._url}/api/v1/hermes-connector/checklist",
             data=payload,
         )
+
+    async def async_hermes_send_draft(
+        self, payload: dict[str, Any]
+    ) -> dict[str, Any]:
+        """Stream a partial draft via Bot API 9.x sendMessageDraft."""
+        return await self._api_wrapper(
+            method="post",
+            url=f"{self._url}/api/v1/hermes-connector/draft",
+            data=payload,
+        )

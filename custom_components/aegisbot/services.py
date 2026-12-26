@@ -32,8 +32,44 @@ ADMIN_SERVICE_NAMES: tuple[str, ...] = (
     "smart_notify",
     "upsert_live_card",
     "send_checklist",
+    "send_draft",
     "ci_webhook",
 )
+
+
+def _normalize_smart_notify_payload(raw: dict[str, Any]) -> dict[str, Any]:
+    """Normalize HA-friendly smart_notify fields to avoid AegisBot HTTP 422s."""
+    payload = dict(raw)
+    for id_key in ("bot_id", "chat_id", "thread_id"):
+        if id_key in payload:
+            val = payload[id_key]
+            if val is None or isinstance(val, bool) or str(val).strip() == "":
+                payload.pop(id_key, None)
+            elif isinstance(val, str) and val.strip().lstrip("-").isdigit():
+                payload[id_key] = int(val.strip())
+    if "replace_tag" in payload and isinstance(payload["replace_tag"], bool):
+        tag = str(payload.get("tag") or "").strip()
+        payload["replace_tag"] = tag if (payload["replace_tag"] and tag) else None
+    nested = payload.get("data")
+    if isinstance(nested, dict):
+        if "dedup_key" not in payload and nested.get("dedup_key"):
+            payload["dedup_key"] = str(nested["dedup_key"])
+        if "cooldown_minutes" not in payload and nested.get("cooldown_minutes") is not None:
+            payload["cooldown_minutes"] = nested["cooldown_minutes"]
+        if "tag" not in payload and nested.get("tag"):
+            payload["tag"] = str(nested["tag"])
+        if "effect" not in payload and nested.get("effect"):
+            payload["effect"] = str(nested["effect"])
+    return payload
+
+
+def _wrap_service_response(res: Any) -> ServiceResponse:
+    if isinstance(res, dict):
+        ok_val = res.get("ok")
+        if ok_val is None:
+            ok_val = res.get("success", True)
+        return {"success": bool(ok_val), **res}
+    return {"success": bool(res)}
 
 
 def register_admin_services(
@@ -126,20 +162,32 @@ def register_admin_services(
         await coordinator.async_request_refresh()
 
     async def handle_smart_notify(call: ServiceCall) -> ServiceResponse:
-        res = await coordinator.api.async_hermes_smart_notify(dict(call.data))
-        return {"success": True, **(res if isinstance(res, dict) else {})}
+        res = await coordinator.api.async_hermes_smart_notify(
+            _normalize_smart_notify_payload(dict(call.data))
+        )
+        return _wrap_service_response(res)
 
     async def handle_upsert_live_card(call: ServiceCall) -> ServiceResponse:
-        res = await coordinator.api.async_hermes_upsert_live_card(dict(call.data))
-        return {"success": True, **(res if isinstance(res, dict) else {})}
+        res = await coordinator.api.async_hermes_upsert_live_card(
+            _normalize_smart_notify_payload(dict(call.data))
+        )
+        return _wrap_service_response(res)
 
     async def handle_send_checklist(call: ServiceCall) -> ServiceResponse:
-        res = await coordinator.api.async_hermes_send_checklist(dict(call.data))
-        return {"success": True, **(res if isinstance(res, dict) else {})}
+        res = await coordinator.api.async_hermes_send_checklist(
+            _normalize_smart_notify_payload(dict(call.data))
+        )
+        return _wrap_service_response(res)
+
+    async def handle_send_draft(call: ServiceCall) -> ServiceResponse:
+        res = await coordinator.api.async_hermes_send_draft(
+            _normalize_smart_notify_payload(dict(call.data))
+        )
+        return _wrap_service_response(res)
 
     async def handle_ci_webhook(call: ServiceCall) -> ServiceResponse:
         res = await coordinator.api.async_hermes_ci_webhook(dict(call.data))
-        return {"success": True, **(res if isinstance(res, dict) else {})}
+        return _wrap_service_response(res)
 
     handlers: dict[str, Any] = {
         "ban_user": handle_ban_user,
@@ -159,10 +207,17 @@ def register_admin_services(
         "smart_notify": handle_smart_notify,
         "upsert_live_card": handle_upsert_live_card,
         "send_checklist": handle_send_checklist,
+        "send_draft": handle_send_draft,
         "ci_webhook": handle_ci_webhook,
     }
     for name, handler in handlers.items():
-        if name in ("smart_notify", "upsert_live_card", "send_checklist", "ci_webhook"):
+        if name in (
+            "smart_notify",
+            "upsert_live_card",
+            "send_checklist",
+            "send_draft",
+            "ci_webhook",
+        ):
             hass.services.async_register(
                 DOMAIN,
                 name,
