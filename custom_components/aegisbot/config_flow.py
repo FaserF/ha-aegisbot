@@ -76,7 +76,7 @@ async def validate_input(hass: HomeAssistant, data: dict[str, Any]) -> dict[str,
     except AegisBotApiClientError:
         raise
 
-    return {"title": data[CONF_URL]}
+    return {"title": "AegisBot"}
 
 
 class AegisBotConfigFlow(HassioFlowMixin, BaseConfigFlow, domain=DOMAIN):
@@ -124,7 +124,7 @@ class AegisBotConfigFlow(HassioFlowMixin, BaseConfigFlow, domain=DOMAIN):
                     LOGGER.debug("Candidate %s unreachable: %s", candidate, err)
                     continue
 
-        self._try_read_local_token()
+        await self._async_try_read_local_token()
 
         if user_input is not None:
             try:
@@ -310,7 +310,7 @@ class AegisBotConfigFlow(HassioFlowMixin, BaseConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         """Confirm discovery."""
         url = self.discovery_info.get(CONF_URL, "")
-        self._try_read_local_token()
+        await self._async_try_read_local_token()
         api_key = self.discovery_info.get(CONF_API_KEY, "")
 
         if user_input is not None:

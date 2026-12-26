@@ -11,6 +11,7 @@ from .config_flow_base import (
     BaseOptionsFlow,
     build_boolean_selector,
     build_number_selector,
+    build_password_selector,
     build_text_selector,
 )
 from .const import (
@@ -31,7 +32,7 @@ class AegisBotOptionsFlowHandler(BaseOptionsFlow):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Manage the options."""
-        section_keys = {"polling_proxy", "commands_access"}
+        section_keys = {"polling_proxy", "commands_access", "github_api"}
         if user_input is not None:
             flat = self.flatten_section_input(user_input, section_keys=section_keys)
             coordinator = self.hass.data.get(DOMAIN, {}).get(self._entry.entry_id)
@@ -71,6 +72,8 @@ class AegisBotOptionsFlowHandler(BaseOptionsFlow):
             self.config_entry.data.get(CONF_IGNORED_COMMANDS, ""),
         )
 
+        current_github_token = self.get_option("github_token", "")
+
         sections = {
             "polling_proxy": (
                 {
@@ -98,6 +101,14 @@ class AegisBotOptionsFlowHandler(BaseOptionsFlow):
                     vol.Optional(
                         CONF_ALLOWED_CHAT_IDS, default=current_allowed
                     ): build_text_selector(),
+                },
+                True,
+            ),
+            "github_api": (
+                {
+                    vol.Optional(
+                        "github_token", default=current_github_token
+                    ): build_password_selector(),
                 },
                 True,
             ),

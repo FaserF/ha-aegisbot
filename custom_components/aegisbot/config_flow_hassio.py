@@ -65,10 +65,20 @@ class HassioFlowMixin:
             self.discovery_info[CONF_URL] = f"http://{host}:{port}"
             self._url = self.discovery_info[CONF_URL]
             self._addon_slug = slug
-            self._try_read_local_token()
+            await self._async_try_read_local_token()
             LOGGER.debug("Pre-filled AegisBot addon info: %s", self.discovery_info)
         except Exception as err:  # noqa: BLE001
             LOGGER.warning("Could not pre-fill addon info: %s", err)
+
+    async def _async_try_read_local_token(self) -> None:
+        """Read local API token off the event loop when supported."""
+        if self.discovery_info.get(CONF_API_KEY):
+            return
+        hass = getattr(self, "hass", None)
+        if hass is not None and hasattr(hass, "async_add_executor_job"):
+            await hass.async_add_executor_job(self._try_read_local_token)
+        else:
+            self._try_read_local_token()
 
     def _try_read_local_token(self) -> None:
         """Attempt to read API token from persistent storage file."""
