@@ -187,17 +187,17 @@ class HassioFlowMixin:
                     from aiohasupervisor.models.addons import StoreAddRepository
 
                     repo_payload: Any = StoreAddRepository(
-                        repository="https://github.com/FaserF/hassio-addons"
+                        repository="https://faserf.github.io/hassio-addons/store/aegisbot/"
                     )
                 except ImportError:
-                    repo_payload = "https://github.com/FaserF/hassio-addons"
+                    repo_payload = "https://faserf.github.io/hassio-addons/store/aegisbot/"
 
                 try:
                     await client.store.add_repository(repo_payload)
                 except Exception as repo_err:  # noqa: BLE001
                     LOGGER.debug(
                         "Could not add addon repository %s: %s",
-                        "https://github.com/FaserF/hassio-addons",
+                        "https://faserf.github.io/hassio-addons/store/aegisbot/",
                         repo_err,
                     )
             except Exception as sup_err:  # noqa: BLE001
