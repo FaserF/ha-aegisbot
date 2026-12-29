@@ -19,6 +19,7 @@ export {
   createSubmitGuard,
   errorMessage,
   fmtBytes,
+  fmtCompactCurrency,
   fmtCurrency,
   fmtDate,
   fmtDateTime,
@@ -27,6 +28,7 @@ export {
   fmtPercent,
   fmtRelative,
   fmtValue,
+  getTimeGreeting,
   getStoredThemeState,
   initFaserfTheme,
   isAsyncViewState,
@@ -174,6 +176,13 @@ export {
   type SegmentedOption,
   type TableColumn,
 } from "./controls";
+export {
+  busyProgressCss,
+  renderActionBanner,
+  renderBusyButtonLabel,
+  ToastTimer,
+  type ActionProgressState,
+} from "./busy-progress";
 export { haMarkdownStyles, markdownToSafeHtml, renderRichMarkdown } from "./markdown";
 export {
   haUiPrimitiveStyles,
@@ -181,6 +190,7 @@ export {
   renderEmptyState,
   renderGlassModal,
   renderHeroCard,
+  renderInfoPopover,
   renderKeyboardShortcutsModal,
   renderNonLinearLoader,
   renderSkeletonCards,
@@ -190,6 +200,7 @@ export {
   type GlassModalOptions,
   type HaStatusTone,
   type HeroCardOptions,
+  type InfoPopoverOptions,
 } from "./primitives";
 export {
   attachTableScrollIndicators,
@@ -211,6 +222,8 @@ export {
   haFintechStyles,
   renderBentoKpiCard,
   renderBriefingStrip,
+  renderDisclosure,
+  renderEntityBadge,
   renderFab,
   renderGreetingHeader,
   renderGroupedListHeader,
@@ -220,6 +233,8 @@ export {
   SilentRefreshController,
   type BentoKpiOptions,
   type BriefingItem,
+  type DisclosureOptions,
+  type EntityBadgeOptions,
   type GreetingHeaderOptions,
   type SafeToSpendOptions,
   type SilentRefreshOptions,
@@ -260,14 +275,22 @@ export {
   renderAreaTimeChartSvg,
   renderBarComparison,
   renderDonutChartSvg,
+  renderMultiSeriesAreaChart,
+  renderPairedBarChart,
   renderSparklineSvg,
+  renderStackedMonthlyBarChart,
   type AreaTimeChartOptions,
   type BarComparisonItem,
   type BarComparisonOptions,
   type ChartPoint,
   type DonutChartOptions,
   type DonutSegment,
+  type MultiSeriesAreaChartOptions,
+  type MultiSeriesLine,
+  type PairedBarChartOptions,
+  type PairedBarItem,
   type SparklineOptions,
+  type StackedMonthBar,
 } from "./charts";
 export {
   HaDashboardCardBase,
@@ -307,6 +330,15 @@ export {
   type HaLogViewerOptions,
   type LogLevel,
 } from "./log-viewer";
+export {
+  haStandardPanelStyles,
+  renderStandardPanel,
+  type StandardPanelDiagnosticItem,
+  type StandardPanelHealthItem,
+  type StandardPanelKpi,
+  type StandardPanelOptions,
+  type StandardPanelSectionSlots,
+} from "./standard-panel";
 export type {
   HaFieldDocs,
   HaPanelConfig,

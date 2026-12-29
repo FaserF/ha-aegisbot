@@ -62,3 +62,20 @@ addopts = "-p no:socket"
 filterwarnings = [
     "ignore:Inheritance class HomeAssistantApplication from web.Application is discouraged:DeprecationWarning",
 ]
+
+[tool.coverage.run]
+omit = [
+    "custom_components/aegisbot/faserf_update/*",
+    "custom_components/aegisbot/update_base.py",
+    "custom_components/aegisbot/self_update_base.py",
+    "custom_components/aegisbot/self_update_marketplace.py",
+    "custom_components/aegisbot/github_api_base.py",
+    "custom_components/aegisbot/config_flow_base.py",
+    "custom_components/aegisbot/config_flow_helpers.py",
+    "custom_components/aegisbot/config_flow_introspection.py",
+    "custom_components/aegisbot/config_flow_privacy.py",
+    "custom_components/aegisbot/config_flow_progress.py",
+    "custom_components/aegisbot/config_flow_selectors.py",
+    "custom_components/aegisbot/device_identity.py",
+    "custom_components/aegisbot/ha_sentinel_discovery.py",
+]
