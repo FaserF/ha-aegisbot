@@ -36,6 +36,8 @@ from .coordinator import AegisBotDataCoordinator
 from .pii_migration import async_sanitize_entry_and_registry
 from .services import async_remove_all_services, register_admin_services
 
+type AegisBotConfigEntry = ConfigEntry[AegisBotDataCoordinator]
+
 _LOGGER = logging.getLogger(__name__)
 
 EVENT_AUTOMATION_RELOADED = "automation_reloaded"
@@ -157,7 +159,7 @@ def _discover_automation_commands(
     return discovered
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+async def async_setup_entry(hass: HomeAssistant, entry: AegisBotConfigEntry) -> bool:
     """Set up AegisBot from a config entry."""
     await async_sanitize_entry_and_registry(
         hass,
@@ -170,7 +172,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     coordinator = AegisBotDataCoordinator(hass, entry)
     await coordinator.async_config_entry_first_refresh()
 
-    hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
+    entry.runtime_data = coordinator
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
 
     enable_telegram_proxy = entry.options.get(
@@ -363,7 +365,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     return True
 
 
-async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+async def async_unload_entry(hass: HomeAssistant, entry: AegisBotConfigEntry) -> bool:
     """Unload a config entry."""
     webhook_id = entry.data.get(CONF_WEBHOOK_ID)
     if webhook_id:
@@ -381,8 +383,12 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         platforms.append(Platform.NOTIFY)
 
     if unload_ok := await hass.config_entries.async_unload_platforms(entry, platforms):
-        hass.data.get(DOMAIN, {}).pop(entry.entry_id, None)
-        if not hass.data.get(DOMAIN):
+        remaining_loaded = [
+            e
+            for e in hass.config_entries.async_entries(DOMAIN)
+            if e.entry_id != entry.entry_id and e.state is ConfigEntryState.LOADED
+        ]
+        if not remaining_loaded:
             async_remove_all_services(hass)
 
     return unload_ok

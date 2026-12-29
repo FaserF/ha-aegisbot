@@ -45,7 +45,12 @@ async def test_self_update_loads_manifest_in_executor(hass) -> None:
         "documentation": "https://github.com/FaserF/ha-aegisbot",
     }
     exec_spy = AsyncMock(return_value=fake_manifest)
-    with patch.object(hass, "async_add_executor_job", exec_spy):
+    with (
+        patch(
+            "custom_components.aegisbot.self_update_base._MANIFEST_CACHE", {}
+        ),
+        patch.object(hass, "async_add_executor_job", exec_spy),
+    ):
         result = await async_setup_self_update(
             hass, entry, MagicMock(side_effect=added.extend)
         )

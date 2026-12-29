@@ -21,7 +21,6 @@ from .const import (
     CONF_ENABLE_TELEGRAM_PROXY,
     CONF_IGNORED_COMMANDS,
     CONF_SCAN_INTERVAL,
-    DOMAIN,
 )
 
 
@@ -35,7 +34,7 @@ class AegisBotOptionsFlowHandler(BaseOptionsFlow):
         section_keys = {"polling_proxy", "commands_access", "github_api"}
         if user_input is not None:
             flat = self.flatten_section_input(user_input, section_keys=section_keys)
-            coordinator = self.hass.data.get(DOMAIN, {}).get(self._entry.entry_id)
+            coordinator = getattr(self._entry, "runtime_data", None)
             if coordinator and CONF_ALLOWED_CHAT_IDS in flat:
                 raw_chats = flat[CONF_ALLOWED_CHAT_IDS]
                 chat_list = (

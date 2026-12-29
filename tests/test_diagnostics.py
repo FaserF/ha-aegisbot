@@ -29,13 +29,13 @@ async def test_diagnostics_redacts_secrets(hass) -> None:
     )
     coordinator = MagicMock()
     coordinator.data = {"health": {"status": "healthy"}}
-    hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
+    entry.runtime_data = coordinator
 
     result = await async_get_config_entry_diagnostics(hass, entry)
     data = result["config_entry"]["data"]
     assert data[CONF_API_KEY] == "**REDACTED**"
     assert data[CONF_WEBHOOK_SECRET] == "**REDACTED**"
-    assert data["url"] == "http://example.com"
+    assert data["url"] == "**REDACTED**"
     assert result["coordinator_data"] == {"health": {"status": "healthy"}}
 
 

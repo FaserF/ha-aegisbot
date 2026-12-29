@@ -41,7 +41,7 @@ async def test_binary_sensors(hass, mock_api):
 
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
-        await hass.data[DOMAIN][entry.entry_id].async_refresh()
+        await entry.runtime_data.async_refresh()
         await hass.async_block_till_done()
 
         # Check global binary sensors

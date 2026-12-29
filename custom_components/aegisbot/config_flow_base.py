@@ -215,27 +215,22 @@ class BaseConfigFlow(ProgressFlowMixin, config_entries.ConfigFlow):
         key = vol.Required(_cf_helpers.CONF_PRIVACY_ACCEPTED, default=default)
         return schema.extend({key: _cf_helpers.build_boolean_selector()})
 
-    def _should_require_privacy_ack(self) -> bool:
+    async def _async_should_require_privacy_ack(self) -> bool:
         mode = str(getattr(self, "PRIVACY_MODE", "auto")).lower()
-        if not (
-            self.PRIVACY_STEP_ENABLED
-            and self.PRIVACY_REQUIRE_ACKNOWLEDGE
-            and mode not in ("off", "banner_only")
-        ):
+        if not (self.PRIVACY_STEP_ENABLED and self.PRIVACY_REQUIRE_ACKNOWLEDGE and mode not in ("off", "banner_only")):
             return False
         if mode == "required":
             return True
-        iot = str(
-            _cf_helpers._read_manifest(self._package_dir()).get("iot_class") or ""
-        ).lower()
+        hass = getattr(self, "hass", None)
+        manifest = await hass.async_add_executor_job(_cf_helpers._read_manifest, self._package_dir()) if (hass is not None and hasattr(hass, "async_add_executor_job")) else _cf_helpers._read_manifest(self._package_dir())
+        iot = str(manifest.get("iot_class") or "").lower()
         return not (iot.startswith("local") or iot == "calculated")
 
-    def _should_prompt_privacy_step(self) -> bool:
+    async def _async_should_prompt_privacy_step(self) -> bool:
         mode = str(getattr(self, "PRIVACY_MODE", "auto")).lower()
         if not self.PRIVACY_STEP_ENABLED or mode in ("off", "banner_only"):
             return False
-        ack = self._should_require_privacy_ack()
-        return bool(ack or getattr(self, "COMMUNITY_OPT_IN_ENABLED", True))
+        return bool(await self._async_should_require_privacy_ack() or getattr(self, "COMMUNITY_OPT_IN_ENABLED", True))
 
     def _create_with_optional(
         self, title: str, data: dict[str, Any], options: dict[str, Any] | None
@@ -265,7 +260,7 @@ class BaseConfigFlow(ProgressFlowMixin, config_entries.ConfigFlow):
         src = (getattr(self, "context", None) or {}).get("source")
         is_import = src == getattr(config_entries, "SOURCE_IMPORT", "import")
         if (
-            not self._should_prompt_privacy_step()
+            not await self._async_should_prompt_privacy_step()
             or (
                 inline_accepted is True
                 and not getattr(self, "COMMUNITY_OPT_IN_ENABLED", True)
@@ -286,7 +281,7 @@ class BaseConfigFlow(ProgressFlowMixin, config_entries.ConfigFlow):
     ) -> config_entries.ConfigFlowResult:
         """Display transparency summary, privacy notice, and optional HA Sentinel opt-in."""
         pending = getattr(self, "_privacy_pending", None) or {}
-        require_ack = self._should_require_privacy_ack()
+        require_ack = await self._async_should_require_privacy_ack()
         show_opt_in = bool(getattr(self, "COMMUNITY_OPT_IN_ENABLED", True))
         errors: dict[str, str] = {}
         if user_input is not None:
@@ -307,15 +302,9 @@ class BaseConfigFlow(ProgressFlowMixin, config_entries.ConfigFlow):
                     pending.get("data") or {},
                     merged_opts,
                 )
-        placeholders = _cf_helpers.build_privacy_summary(
-            self._package_dir(),
-            pending.get("data") or {},
-            extra_hosts=pending.get("extra_hosts"),
-            scan_interval_seconds=pending.get("scan_interval_seconds"),
-            data_scope=pending.get("data_scope"),
-            sentinel_installed=is_ha_sentinel_installed(getattr(self, "hass", None)),
-            lang=self._flow_language(),
-        )
+        skw = {"extra_hosts": pending.get("extra_hosts"), "scan_interval_seconds": pending.get("scan_interval_seconds"), "data_scope": pending.get("data_scope"), "sentinel_installed": is_ha_sentinel_installed(getattr(self, "hass", None)), "lang": self._flow_language()}
+        hass = getattr(self, "hass", None)
+        placeholders = await hass.async_add_executor_job(lambda: _cf_helpers.build_privacy_summary(self._package_dir(), pending.get("data") or {}, **skw)) if (hass is not None and hasattr(hass, "async_add_executor_job")) else _cf_helpers.build_privacy_summary(self._package_dir(), pending.get("data") or {}, **skw)
         fields = _cf_selectors.build_privacy_fields(
             vol,
             require_ack=require_ack,

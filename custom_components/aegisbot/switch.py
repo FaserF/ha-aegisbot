@@ -10,12 +10,14 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import DOMAIN
+from . import AegisBotConfigEntry
 from .coordinator import (
     AegisBotDataCoordinator,
     build_group_device_info,
     get_system_device_id,
 )
+
+PARALLEL_UPDATES = 1
 
 LOCK_TYPES = [
     "media",
@@ -104,11 +106,11 @@ class AegisBotGroupLockSwitch(CoordinatorEntity[AegisBotDataCoordinator], Switch
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: ConfigEntry,
+    entry: AegisBotConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up AegisBot switches from a config entry."""
-    coordinator: AegisBotDataCoordinator = hass.data[DOMAIN][entry.entry_id]
+    coordinator = entry.runtime_data
 
     parent_device_id = get_system_device_id(hass, entry)
     known_groups: set[int] = set()

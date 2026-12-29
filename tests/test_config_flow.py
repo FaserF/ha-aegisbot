@@ -43,7 +43,7 @@ async def test_flow_user_success(hass, mock_api):
                 result["flow_id"], _privacy_input(result)
             )
         assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
-        assert result["title"] == "http://example.com"
+        assert result["title"] == "AegisBot"
         assert result["data"][CONF_URL] == "http://example.com"
         assert result["data"][CONF_API_KEY] == "api_key"
         assert result["data"].get("webhook_id")
@@ -85,8 +85,8 @@ async def test_flow_zeroconf_discovery(hass, mock_api):
     from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 
     discovery_info = ZeroconfServiceInfo(
-        ip_address="192.168.1.100",
-        ip_addresses=["192.168.1.100"],
+        ip_address="203.0.113.100",
+        ip_addresses=["203.0.113.100"],
         port=8077,
         hostname="aegisbot.local.",
         type="_ha-aegisbot._tcp.local.",
@@ -100,7 +100,7 @@ async def test_flow_zeroconf_discovery(hass, mock_api):
 
     with patch(
         "custom_components.aegisbot.config_flow.validate_input",
-        return_value={"title": "http://192.168.1.100:8077"},
+        return_value={"title": "http://203.0.113.100:8077"},
     ):
         result = await hass.config_entries.flow.async_init(
             DOMAIN,
@@ -120,7 +120,7 @@ async def test_flow_zeroconf_discovery(hass, mock_api):
                 confirm_result["flow_id"], _privacy_input(confirm_result)
             )
         assert confirm_result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
-        assert confirm_result["title"] == "http://192.168.1.100:8077"
+        assert confirm_result["title"] == "http://203.0.113.100:8077"
 
 
 async def test_options_flow(hass):

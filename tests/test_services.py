@@ -49,7 +49,7 @@ async def test_telegram_services_execution(hass):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
-    coordinator = hass.data[DOMAIN][entry.entry_id]
+    coordinator = entry.runtime_data
     coordinator.api.async_telegram_send_message = AsyncMock(
         return_value={"success": True}
     )

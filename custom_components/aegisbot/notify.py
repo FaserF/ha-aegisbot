@@ -11,12 +11,14 @@ from homeassistant.components.notify import (
     ATTR_TITLE,
     BaseNotificationService,
 )
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
 
+from . import AegisBotConfigEntry
 from .const import CONF_ALLOWED_CHAT_IDS, CONF_DEFAULT_BOT_ID, DOMAIN
 from .coordinator import AegisBotDataCoordinator
+
+PARALLEL_UPDATES = 1
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -31,7 +33,10 @@ async def async_get_service(
         return None
 
     entry_id = discovery_info.get("entry_id")
-    coordinator: AegisBotDataCoordinator = hass.data[DOMAIN].get(entry_id)
+    entry = hass.config_entries.async_get_entry(entry_id) if entry_id else None
+    coordinator: AegisBotDataCoordinator | None = (
+        getattr(entry, "runtime_data", None) if entry is not None else None
+    )
     if not coordinator:
         return None
 
@@ -46,14 +51,14 @@ async def async_get_service(
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: ConfigEntry,
+    entry: AegisBotConfigEntry,
     async_add_entities: Any,
 ) -> None:
     """Set up the notify entity platform for AegisBot."""
     from homeassistant.components.notify import NotifyEntity
     from homeassistant.helpers.device_registry import DeviceInfo
 
-    coordinator: AegisBotDataCoordinator = hass.data[DOMAIN][entry.entry_id]
+    coordinator = entry.runtime_data
     allowed_chat_ids = entry.options.get(
         CONF_ALLOWED_CHAT_IDS, entry.data.get(CONF_ALLOWED_CHAT_IDS, [])
     )

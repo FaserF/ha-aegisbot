@@ -21,12 +21,15 @@ from homeassistant.helpers.device_registry import (
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
+from . import AegisBotConfigEntry
 from .const import DOMAIN
 from .coordinator import (
     AegisBotDataCoordinator,
     build_group_device_info,
     get_system_device_id,
 )
+
+PARALLEL_UPDATES = 0
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -197,11 +200,11 @@ GROUP_BINARY_SENSORS: tuple[AegisBotBinarySensorEntityDescription, ...] = (
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: ConfigEntry,
+    entry: AegisBotConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up AegisBot binary sensors from a config entry."""
-    coordinator: AegisBotDataCoordinator = hass.data[DOMAIN][entry.entry_id]
+    coordinator = entry.runtime_data
 
     entities: list[BinarySensorEntity] = []
 

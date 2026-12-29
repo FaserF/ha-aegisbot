@@ -3,21 +3,21 @@
     "step": {
       "user": {
         "title": "Mit AegisBot verbinden",
-        "description": "{start_banner}\n\nGeben Sie Ihre AegisBot-Instanz-URL und ein sicheres API-Token ein.",
+        "description": "{start_banner}\n\nGib deine AegisBot-Instanz-URL und ein sicheres API-Token ein.",
         "data": {
           "url": "Instanz-URL",
           "api_key": "API-Schlüssel",
           "allowed_chat_ids": "Erlaubte Chat-IDs (Komma-getrennt, optional)"
         },
         "data_description": {
-          "url": "Basis-URL Ihrer AegisBot-Instanz (z. B. http://localhost:8077).",
+          "url": "Basis-URL deiner AegisBot-Instanz (z. B. http://localhost:8077).",
           "api_key": "In AegisBot konfigurierter API-Schlüssel zur Authentifizierung von Anfragen.",
           "allowed_chat_ids": "Optionale Komma-getrennte Telegram-Chat-IDs, die mit Home Assistant interagieren dürfen."
         }
       },
       "discovery_confirm": {
         "title": "AegisBot entdeckt",
-        "description": "AegisBot-Instanz unter {url} entdeckt. Geben Sie den API-Schlüssel ein oder klicken Sie auf Absenden, falls dieser automatisch erkannt wurde.",
+        "description": "AegisBot-Instanz unter {url} entdeckt. Gib den API-Schlüssel ein oder klicke auf Absenden, falls dieser automatisch erkannt wurde.",
         "data": {
           "api_key": "API-Schlüssel",
           "allowed_chat_ids": "Erlaubte Chat-IDs (Komma-getrennt, optional)"
@@ -29,7 +29,7 @@
       },
       "hassio_confirm": {
         "title": "AegisBot-Addon installieren",
-        "description": "Möchten Sie das offizielle {addon}-Addon installieren und starten?",
+        "description": "Möchtest du das offizielle {addon}-Addon installieren und starten?",
         "data": {
           "manual_setup": "Manuell / Standalone-URL konfigurieren"
         },
@@ -39,7 +39,7 @@
       },
       "reauth_confirm": {
         "title": "AegisBot erneut authentifizieren",
-        "description": "Der API-Schlüssel für {url} ist nicht mehr gültig. Geben Sie einen neuen API-Schlüssel ein.",
+        "description": "Der API-Schlüssel für {url} ist nicht mehr gültig. Gib einen neuen API-Schlüssel ein.",
         "data": {
           "api_key": "API-Schlüssel"
         },
@@ -49,13 +49,13 @@
       },
       "reconfigure": {
         "title": "AegisBot neu konfigurieren",
-        "description": "Aktualisieren Sie die Instanz-URL und den API-Schlüssel für AegisBot.",
+        "description": "Aktualisiere die Instanz-URL und den API-Schlüssel für AegisBot.",
         "data": {
           "url": "Instanz-URL",
           "api_key": "API-Schlüssel"
         },
         "data_description": {
-          "url": "Aktualisierte Basis-URL Ihrer AegisBot-Instanz.",
+          "url": "Aktualisierte Basis-URL deiner AegisBot-Instanz.",
           "api_key": "Aktualisierter API-Schlüssel zur Authentifizierung bei AegisBot."
         }
       },
@@ -68,15 +68,15 @@
           "sentinel_analytics_opt_in": "Optional: Anonyme Nutzungszähler über HA Sentinel teilen"
         },
         "data_description": {
-          "privacy_accepted": "Erforderliche Bestätigung, dass Sie die Datenverarbeitung dieser Integration gelesen haben.",
+          "privacy_accepted": "Erforderliche Bestätigung, dass du die Datenverarbeitung dieser Integration gelesen hast.",
           "sentinel_issues_opt_in": "Sendet geschwärzte Fehlerdiagnosen an HA Sentinel, wenn aktiviert.",
           "sentinel_analytics_opt_in": "Sendet anonyme, aggregierte Nutzungszähler an HA Sentinel, wenn aktiviert."
         }
       }
     },
     "error": {
-      "cannot_connect": "Verbindung zu AegisBot fehlgeschlagen. Überprüfen Sie URL und Verbindung.",
-      "invalid_auth": "Ungültiger API-Schlüssel. Bitte überprüfen Sie Ihre Anmeldedaten.",
+      "cannot_connect": "Verbindung zu AegisBot fehlgeschlagen. Überprüfe URL und Verbindung.",
+      "invalid_auth": "Ungültiger API-Schlüssel. Bitte überprüfe deine Anmeldedaten.",
       "addon_install_error": "Fehler beim Installieren des AegisBot-Addons über den Supervisor.",
       "unknown": "Ein unerwarteter Fehler ist aufgetreten.",
       "privacy_required": "Bitte bestätige den Datenschutzhinweis, um fortzufahren.",

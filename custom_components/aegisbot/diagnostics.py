@@ -5,12 +5,11 @@ from __future__ import annotations
 from typing import Any
 
 from homeassistant.components.diagnostics import async_redact_data
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_URL
 from homeassistant.core import HomeAssistant
 
-from .const import CONF_API_KEY, CONF_WEBHOOK_SECRET, DOMAIN
-from .coordinator import AegisBotDataCoordinator
+from . import AegisBotConfigEntry
+from .const import CONF_API_KEY, CONF_WEBHOOK_SECRET
 
 REDACT_CONFIG = {
     CONF_API_KEY,
@@ -42,10 +41,10 @@ ISSUE_KEYS_TO_REDACT = {
 
 
 async def async_get_config_entry_diagnostics(
-    hass: HomeAssistant, entry: ConfigEntry
+    hass: HomeAssistant, entry: AegisBotConfigEntry
 ) -> dict[str, Any]:
     """Return diagnostics for a config entry."""
-    coordinator: AegisBotDataCoordinator = hass.data[DOMAIN][entry.entry_id]
+    coordinator = entry.runtime_data
 
     return {
         "config_entry": async_redact_data(entry.as_dict(), REDACT_CONFIG),

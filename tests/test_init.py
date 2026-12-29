@@ -29,13 +29,11 @@ async def test_setup_unload_entry(hass, mock_api):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
-        assert DOMAIN in hass.data
-        assert entry.entry_id in hass.data[DOMAIN]
+        assert entry.runtime_data is not None
 
         assert await hass.config_entries.async_unload(entry.entry_id)
         await hass.async_block_till_done()
 
-        assert entry.entry_id not in hass.data[DOMAIN]
         assert not hass.services.has_service(DOMAIN, "ban_user")
 
 
@@ -70,7 +68,7 @@ async def test_multi_entry_unload_keeps_services(hass, mock_api):
         assert await hass.config_entries.async_setup(entry2.entry_id)
         await hass.async_block_till_done()
 
-        assert hass.data[DOMAIN][entry2.entry_id].update_interval.total_seconds() == 60
+        assert entry2.runtime_data.update_interval.total_seconds() == 60
 
         assert await hass.config_entries.async_unload(entry1.entry_id)
         await hass.async_block_till_done()

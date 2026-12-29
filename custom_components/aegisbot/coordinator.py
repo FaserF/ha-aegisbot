@@ -6,6 +6,7 @@ import asyncio
 from datetime import timedelta
 from typing import Any
 
+import aiohttp
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
@@ -23,6 +24,7 @@ except ImportError:
 from .api import (
     AegisBotApiClient,
     AegisBotApiClientAuthenticationError,
+    AegisBotApiClientCommunicationError,
     AegisBotApiClientError,
 )
 from .const import (
@@ -108,7 +110,7 @@ class AegisBotDataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         prev: dict[str, Any] = self.data if isinstance(self.data, dict) else {}
 
         try:
-            (
+            results = (
                 health,
                 stats,
                 groups,
@@ -131,17 +133,24 @@ class AegisBotDataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 return_exceptions=True,
             )
 
-            if isinstance(health, AegisBotApiClientAuthenticationError):
-                raise ConfigEntryAuthFailed(
-                    f"Authentication failed: {health}"
-                ) from health
+            for result in results:
+                if isinstance(result, AegisBotApiClientAuthenticationError):
+                    raise ConfigEntryAuthFailed(
+                        f"Authentication failed: {result}"
+                    ) from result
             if isinstance(health, BaseException):
-                msg = str(health)
-                if any(k in msg.lower() for k in ("timeout", "connect", "unreachable")):
+                if isinstance(
+                    health,
+                    (
+                        AegisBotApiClientCommunicationError,
+                        TimeoutError,
+                        aiohttp.ClientError,
+                    ),
+                ):
                     raise UpdateFailedUnreachable(
-                        f"Error communicating with API: {msg}"
+                        f"Error communicating with API: {health}"
                     ) from health
-                raise UpdateFailed(f"Error communicating with API: {msg}") from health
+                raise UpdateFailed(f"Error communicating with API: {health}") from health
 
             lock_map: dict[Any, Any] = prev.get("locks", {})
             if isinstance(locks, list):
@@ -210,12 +219,15 @@ class AegisBotDataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             raise
         except AegisBotApiClientAuthenticationError as error:
             raise ConfigEntryAuthFailed(f"Authentication failed: {error}") from error
+        except (
+            AegisBotApiClientCommunicationError,
+            TimeoutError,
+            aiohttp.ClientError,
+        ) as error:
+            raise UpdateFailedUnreachable(
+                f"Error communicating with API: {error}"
+            ) from error
         except AegisBotApiClientError as error:
-            msg = str(error)
-            if any(k in msg.lower() for k in ("timeout", "connect", "unreachable")):
-                raise UpdateFailedUnreachable(
-                    f"Error communicating with API: {msg}"
-                ) from error
-            raise UpdateFailed(f"Error communicating with API: {msg}") from error
+            raise UpdateFailed(f"Error communicating with API: {error}") from error
         except Exception as error:
             raise UpdateFailed(f"Unexpected error: {error}") from error

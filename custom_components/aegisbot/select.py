@@ -11,8 +11,11 @@ from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
+from . import AegisBotConfigEntry
 from .const import DOMAIN, HERMES_CONNECTOR_MODES, HERMES_PERSONAS
 from .coordinator import AegisBotDataCoordinator
+
+PARALLEL_UPDATES = 1
 
 
 class _BaseHermesSelect(CoordinatorEntity[AegisBotDataCoordinator], SelectEntity):
@@ -119,11 +122,11 @@ class AegisBotHermesPersonaSelect(_BaseHermesSelect):
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: ConfigEntry,
+    entry: AegisBotConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up AegisBot select entities."""
-    coordinator: AegisBotDataCoordinator = hass.data[DOMAIN][entry.entry_id]
+    coordinator = entry.runtime_data
     async_add_entities(
         [
             AegisBotHermesModeSelect(coordinator, entry),

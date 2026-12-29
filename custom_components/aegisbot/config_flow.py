@@ -160,13 +160,13 @@ class AegisBotConfigFlow(HassioFlowMixin, BaseConfigFlow, domain=DOMAIN):
                         default=user_input.get(CONF_URL)
                         if user_input
                         else suggested_url,
-                    ): str,
+                    ): build_url_selector(),
                     vol.Required(
                         CONF_API_KEY,
                         default=user_input.get(CONF_API_KEY)
                         if user_input
                         else prefilled_key,
-                    ): str,
+                    ): build_password_selector(),
                 }
             ),
             errors=errors,
@@ -174,9 +174,7 @@ class AegisBotConfigFlow(HassioFlowMixin, BaseConfigFlow, domain=DOMAIN):
 
     async def async_step_reauth(self, entry_data: dict[str, Any]) -> ConfigFlowResult:
         """Handle reauthentication when credentials become invalid."""
-        self._reauth_entry = self.hass.config_entries.async_get_entry(
-            self.context["entry_id"]
-        )
+        self._reauth_entry = self._get_reauth_entry()
         return await self.async_step_reauth_confirm()
 
     async def async_step_reauth_confirm(
@@ -184,9 +182,7 @@ class AegisBotConfigFlow(HassioFlowMixin, BaseConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         """Confirm updated API key for reauthentication."""
         errors: dict[str, str] = {}
-        entry = self._reauth_entry or self.hass.config_entries.async_get_entry(
-            self.context["entry_id"]
-        )
+        entry = self._reauth_entry or self._get_reauth_entry()
         if entry is None:
             return self.async_abort(reason="unknown")
 
@@ -223,7 +219,7 @@ class AegisBotConfigFlow(HassioFlowMixin, BaseConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         """Handle reconfiguration of URL and API key."""
         errors: dict[str, str] = {}
-        entry = self.hass.config_entries.async_get_entry(self.context["entry_id"])
+        entry = self._get_reconfigure_entry()
         if entry is None:
             return self.async_abort(reason="unknown")
 
