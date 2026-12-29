@@ -155,7 +155,11 @@ class AegisBotDataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             lock_map: dict[Any, Any] = prev.get("locks", {})
             if isinstance(locks, list):
                 lock_map = {
-                    lock_data["group_id"]: lock_data["locks"] for lock_data in locks
+                    lock_data["group_id"]: lock_data["locks"]
+                    for lock_data in locks
+                    if isinstance(lock_data, dict)
+                    and "group_id" in lock_data
+                    and "locks" in lock_data
                 }
 
             groups_map: dict[Any, Any] = prev.get("groups", {})
